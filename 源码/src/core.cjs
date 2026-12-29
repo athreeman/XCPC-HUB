@@ -8,7 +8,7 @@ const {
 const nc = require("./nowcoder.cjs");
 const platforms = ["CF", "AT", "NC"],
   SNAPSHOT_VERSION = 2;
-function range(start, end, limit) {
+function range(start, end) {
   const a = Date.parse(start),
     b = Date.parse(end);
   if (
@@ -16,10 +16,9 @@ function range(start, end, limit) {
     !/^\d{4}-\d\d-\d\d$/.test(end) ||
     !Number.isFinite(a + b) ||
     a > b ||
-    (b - a) / 86400000 >= limit ||
     [start, end].some((d) => new Date(d).toISOString().slice(0, 10) !== d)
   )
-    throw Error("历史日期范围应为 1 至 " + limit + " 天");
+    throw Error("请选择有效日期，开始日期不能晚于结束日期");
   const hi = new Date(end + "T00:00:00");
   hi.setDate(hi.getDate() + 1);
   return [+new Date(start + "T00:00:00"), +hi];
@@ -53,6 +52,7 @@ function expand(snap) {
       ...(link ? { link } : {}),
       name: t?.name,
       rating: t?.rating,
+      tags: t?.tags,
     };
   });
 }
@@ -289,20 +289,22 @@ function coreService({ s, emit, query, log }) {
       if (!valid()) return;
       const same = name === old.full?.user;
       const limit = config[p + "limit"] || 5000;
-      const prior =
-        same && !full && !resumingPending && old.full.limit === limit
-          ? expand(old.full)
-          : [];
+      const reuse = same && !full && !config.syncAllHistory && !resumingPending &&
+        !old.full.reason && old.full.limit === limit;
+      const prior = reuse ? expand(old.full) : [];
+      const windowRule = {
+        since: Date.now() - (config.syncDays ?? 30) * 86400000,
+        count: config.syncCount ?? 1000,
+      };
       const extra = {};
       let rows, reason, contests;
       if (p === "NC") {
-        const reuse = same && !full && !resumingPending && old.full.limit === limit;
-        const result = await nc.scan(name, req, reuse ? old.full : null, prior, mark);
+        const result = await nc.scan(name, req, reuse ? old.full : null, prior, mark, windowRule);
         ({ rows, contests } = result);
         extra.scanned = result.scanned;
         extra.currentRating = result.currentRating;
       } else {
-        ({ rows, reason } = await pages(p, name, req, prior, n => mark("已读取 " + n + " 条")));
+        ({ rows, reason } = await pages(p, name, req, prior, n => mark("已读取 " + n + " 条"), windowRule));
         if (!valid()) return;
         mark("同步比赛记录");
         contests = await matches(p, name, req, rows);
@@ -446,7 +448,7 @@ function coreService({ s, emit, query, log }) {
     }
     if (!active[p].bound || jobs[p] || pending[p])
       throw Error("请先绑定账号并处理同步任务");
-    const [lo, hi] = range(start, end, Number(config.span) || 30);
+    const [lo, hi] = range(start, end);
     invalidateHistory(p);
     return runHistory(p, start, end, lo, hi);
   }
@@ -557,6 +559,7 @@ function coreService({ s, emit, query, log }) {
   let stopping;
   return {
     methods,
+    syncAccount: sync,
     refresh,
     start() {
       for (const p of platforms) if (config[p + "start"] ?? true) refresh(p);

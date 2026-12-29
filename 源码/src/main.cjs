@@ -224,7 +224,7 @@ else {
                 group: 1,
                 home: 1,
                 fold: 1,
-                span: 1,
+                syncAllHistory: 1, syncDays: 1, syncCount: 1,
                 CFauto: 1,
                 ATauto: 1,
                 NCauto: 1,
@@ -251,10 +251,12 @@ else {
           )
             throw Error("指标无效");
           if (k.endsWith("hours") && ![0, 1, 2, 3].includes(v)) throw Error("刷新周期无效");
-          if (k === "span" && ![30, 90, 180, 365, 730].includes(v))
-            throw Error("查询范围无效");
+          if (k === "syncDays" && (!Number.isInteger(v) || v < 30 || v > 180))
+            throw Error("回查时间应为 30 至 180 天");
+          if (k === "syncCount" && (!Number.isInteger(v) || v < 300 || v > 5000))
+            throw Error("回查条数应为 300 至 5000 条");
           if (
-            !["theme", "cards", "group", "flow", "home", "span"].includes(k) &&
+            !["theme", "cards", "group", "flow", "home", "syncDays", "syncCount"].includes(k) &&
             !k.endsWith("limit") && !k.endsWith("hours") &&
             typeof v !== "boolean"
           )
@@ -325,7 +327,8 @@ else {
         require("electron").net.fetch(url, init),
       );
       core = require("./core.cjs").coreService({ s, emit, query, log });
-      Object.assign(methods, core.methods);
+      const teams = require("./team.cjs").create({s,emit,query,log,confirmAction});
+      Object.assign(methods, core.methods, teams.methods);
       const schedule = require("./contest-feed.cjs");
       const shortcut = path.join(app.getPath("appData"),"Microsoft","Windows","Start Menu","Programs","XCPC Hub.lnk");
       try {
@@ -416,7 +419,7 @@ else {
           log.add("quit requested");
           // Stop accepting new work and wait for both services to release
           // their transports and child processes before closing SQLite.
-          const waiting = [Promise.resolve(feed.stop()), updater.stop()];
+          const waiting = [Promise.resolve(feed.stop()), updater.stop(), teams.stop()];
           try {
             waiting.push(Promise.resolve(core?.stop()));
           } catch (e) {

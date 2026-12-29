@@ -137,3 +137,34 @@ test("同一题累计与时间段的结果相互隔离", () => {
   a.equal(today.solved, 0);
   a.equal(whole.daily[day(now)].newAC, 0);
 });
+
+test("AT bounded refresh applies the earlier count or time boundary", async () => {
+  const history = Array.from({length:1200}, (_,i) => ({
+    id:i+1, problem_id:"a", contest_id:"aa", result:"AC", user_id:"u", epoch_second:i+1,
+  }));
+  const prior = history.map(r => normalize("AT",r)).reverse();
+  for (const [since, expected] of [[0,201],[1111000,1111],[2000000,1200]]) {
+    const calls = [];
+    const result = await pages("AT","u",async url => {
+      const start = Number(new URL(url).searchParams.get("from_second"));
+      calls.push(start);
+      return history.filter(r => r.epoch_second >= start).slice(0,500);
+    },prior,()=>{}, {since,count:1000});
+    a.equal(calls[0],expected);
+    a.equal(result.rows.length,1200);
+    a.equal(result.reason,"");
+  }
+});
+
+test("CF bounded refresh keeps earlier history and all new submissions", async () => {
+  const data = Array.from({length:3000},(_,i) => raw(3000-i));
+  const prior = data.slice(1500).map(r => normalize("CF",r));
+  const result = await pages("CF","u",async url => {
+    const start = Number(new URL(url).searchParams.get("from"))-1;
+    return data.slice(start,start+Number(new URL(url).searchParams.get("count")));
+  },prior,()=>{}, {since:0,count:1000});
+  a.equal(result.reason,"");
+  a.equal(result.rows.length,3000);
+  a.equal(result.rows[0].id,3000);
+  a.equal(result.rows.at(-1).id,1);
+});

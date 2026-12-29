@@ -1,11 +1,44 @@
+# Local planning, packaging and distribution
 /开发建议/
+/交接文档/
+/团队修复安装包/
 /release/
 /源码/runtime/
-/源码/node_modules/
 /源码/out/
 /源码/release/
+node_modules/
 *.exe
+*.msi
+*.7z
+*.zip
+*.tgz
+
+# Local app state and sensitive configuration
+.xcpchub-data
+app-data/
+plugins/cf-random-picker/
 *.log
-*.db*
+*.db
+*.db-*
 *.sqlite*
-.env*
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Editor, cache and scratch files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+*.tmp
+*.part
+coverage/
+/.local-archive/

@@ -2,6 +2,8 @@ Unicode true
 !ifndef APP_VERSION
 !error "Missing APP_VERSION"
 !endif
+!define FILE_LABEL "XCPC Hub 独立卸载工具"
+!include "file-version.nsh"
 RequestExecutionLevel user
 Name "XCPC Hub 一键卸载"
 Caption "XCPC Hub 一键卸载"

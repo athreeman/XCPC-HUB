@@ -8,6 +8,8 @@ Icon "assets\icon.ico"
 UninstallIcon "assets\icon.ico"
 Name "XCPC Hub"
 OutFile "release\XCPC-Hub-${APP_VERSION}-x64.exe"
+!define FILE_LABEL "XCPC Hub 安装程序"
+!include "file-version.nsh"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\XCPC Hub"
 SetCompressor zlib
@@ -148,6 +150,8 @@ WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub" "
 SectionEnd
 Section "创建桌面快捷方式" SEC_DESKTOP
 CreateShortcut "$DESKTOP\XCPC Hub.lnk" "$INSTDIR\electron.exe" "" "$INSTDIR\resources\icon.ico" 0
+SectionEnd
+Section "安装成功后启动 XCPC Hub" SEC_LAUNCH
 SectionEnd
 Section /o "登录 Windows 后自动启动 XCPC Hub" SEC_START
 CreateShortcut "$SMSTARTUP\XCPC Hub.lnk" "$INSTDIR\electron.exe" "" "$INSTDIR\resources\icon.ico" 0

@@ -1,0 +1,6 @@
+VIProductVersion "${FILE_VERSION}"
+VIAddVersionKey /LANG=2052 "ProductName" "XCPC Hub"
+VIAddVersionKey /LANG=2052 "FileDescription" "${FILE_LABEL}"
+VIAddVersionKey /LANG=2052 "FileVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=2052 "ProductVersion" "${APP_VERSION}"
+VIAddVersionKey /LANG=2052 "LegalCopyright" "XCPC Hub contributors (MIT)"

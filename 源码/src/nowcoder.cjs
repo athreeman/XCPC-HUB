@@ -78,7 +78,7 @@ function normalize(r, contest) {
     raw, lang: r.languageName || r.language,
   };
 }
-async function scan(uid, req, previous, prior, mark) {
+async function scan(uid, req, previous, prior, mark, rule = null) {
   const profile = await read(req, "acm/contest/rating-basic", { uid });
   if (String(profile.uid) !== uid || !profile.nickname?.trim()) throw Error("牛客账号验证失败");
   mark("同步牛客比赛与评分");
@@ -91,9 +91,15 @@ async function scan(uid, req, previous, prior, mark) {
     cached.get(row.contest).push(row);
   }
   const now = Date.now(), day = 86400000;
+  // The submission endpoint returns complete contests, not a user timeline.
+  const refresh = rule && new Set(prior.slice(0, rule.count)
+    .filter(r => r.at >= rule.since).map(r => r.contest));
   for (const [i,c] of contests.entries()) {
     const last = previous?.scanned?.[c.id];
-    if (last && (now - c.start > 30 * day || now - last < day / 4)) {
+    const keep = refresh ? !refresh.has(c.id) &&
+      (cached.has(c.id) || c.start < rule.since) :
+      (now - c.start > 30 * day || now - last < day / 4);
+    if (last && keep) {
       scanned[c.id] = last;
       for (const row of cached.get(c.id) || []) rows.push(row);
       continue;

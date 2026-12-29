@@ -27,12 +27,17 @@ npm.cmd test
 
 在源码目录运行 npm.cmd run release。命令编译生产应用、版本比较工具和两个发行程序，并在上一级 release 目录生成两个 EXE 与 SHA256SUMS.txt。同名附件会被替换。检查与测试需独立执行。单独构建卸载工具可使用 npm.cmd run dist:uninstaller。重新生成附件后需同步更新哈希。
 
-GitHub 标签使用 v 加版本号，Beta 与 RC 勾选预发布。上传完整安装包、独立卸载工具及校验清单，保留原文件名。发布说明采用 UPDATELOG.md 中对应版本段落。
+GitHub 标签使用 v 加版本号，Beta 与 RC 勾选预发布。上传完整安装包、独立卸载工具及校验清单，保留原文件名。发布前先维护根目录 UPDATELOG.md，标题格式为 `## v1.3.0 · 本版主题`，正文需包含两个 EXE 的准确文件名。完整构建会提取对应段落生成 `release/UPDATELOG.md`，用于 GitHub Release 正文。更改发行附件后重新运行完整构建。
+
+## Git 提交范围
+
+仓库根目录包含 README.md、UPDATELOG.md、LICENSE、THIRD_PARTY.md 和源码目录。提交程序源码、资源、构建脚本、锁文件、测试和合成样本。在根目录使用 `git status --short` 和 `git add --dry-run .` 查看变更范围。运行时、依赖、构建输出、开发资料、用户数据和发行附件均由忽略规则排除。发行附件单独上传至对应的 GitHub Release。
 
 ## 源码导航
 
 | 目录或文件 | 内容 |
 | --- | --- |
+| `src/team.cjs`、`src/teams.tsx`、`src/teams.css` | 团队档案、同步、成员统计及管理界面 |
 | `src/main.cjs`、`src/preload.cjs` | 窗口、托盘及跨进程调用 |
 | `src/ui.tsx`、`src/ui.css` | 主界面、抽题浮窗与主题 |
 | `src/core.cjs`、`src/api.cjs`、`src/nowcoder.cjs` | 账号同步、提交与统计 |

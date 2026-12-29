@@ -15,8 +15,9 @@ test("5001 与时区、范围", () => {
   a.equal(snap.recent.length, 5000);
   a.equal(snap.recent.at(-1).id, 2);
   a.deepEqual(summarize(expand(snap)), summarize(rows));
-  a.throws(() => range("2026-01-01", "2026-01-31", 30));
-  const [lo, hi] = range("2026-01-01", "2026-01-30", 30);
+  a.doesNotThrow(() => range("2020-01-01", "2026-01-31"));
+  a.throws(() => range("2026-02-01", "2026-01-31"));
+  const [lo, hi] = range("2026-01-01", "2026-01-30");
   a.equal(day(lo - 1), "2025-12-31");
   a.equal(day(hi - 1), "2026-01-30");
 });

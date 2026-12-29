@@ -101,5 +101,15 @@ Function .onInstSuccess
   Goto done
 failed:
   MessageBox MB_OK|MB_ICONEXCLAMATION "程序已更新，但部分数据未能清除。请检查文件占用和权限。" /SD IDOK
+  Return
 done:
+  IfSilent skipLaunch
+  ${If} ${SectionIsSelected} ${SEC_LAUNCH}
+    SetOutPath "$INSTDIR"
+    ClearErrors
+    Exec '"$INSTDIR\electron.exe"'
+    IfErrors 0 skipLaunch
+    MessageBox MB_OK|MB_ICONEXCLAMATION "安装已完成，无法自动启动 XCPC Hub，请从开始菜单手动打开。" /SD IDOK
+  ${EndIf}
+skipLaunch:
 FunctionEnd

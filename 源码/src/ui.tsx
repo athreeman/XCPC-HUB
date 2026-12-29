@@ -7,6 +7,7 @@ import {
 import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import {
+  CircleAlert as HintIcon,
   X as CloseIcon,
   PanelsTopLeft,
   ArrowLeft,
@@ -41,6 +42,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import "./ui.css";
+import {TeamPage, RatingTip, stamp as time} from "./teams";
 import tagLabelMap from "./tagLabels.json";
 declare const __APP_VERSION__: string;
 const hub = (window as any).hub;
@@ -54,6 +56,7 @@ const title = {
   CF: "Codeforces",
   AT: "AtCoder",
   NC: "牛客",
+  teams: "团队",
   home: "总览",
   records: "刷题记录",
   contests: "比赛记录",
@@ -64,7 +67,6 @@ const title = {
   settings: "设置",
   picker: "CF Random Picker",
 };
-const time = (x) => x ? new Date(x).toLocaleString("zh-CN", {year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}) : "—";
 const date = (x = new Date()) => x.toLocaleDateString("sv-SE");
 const ago = (n) => {
   const d = new Date();
@@ -78,6 +80,11 @@ function notice(m) {
 }
 window.onunhandledrejection = (e) => notice(e.reason);
 const menus = {
+  teams: [
+    ["members","成员管理",Users],
+    ["manage","团队管理",List],
+    ["data","团队数据",ChartNoAxesCombined],
+  ],
   settings: [
     ["general", "常规", Settings],
     ["accounts", "账号", Users],
@@ -101,6 +108,7 @@ function App() {
     [config, set] = state<any>({}),
     [data, put] = state<any>({}),
     [rev, tick] = state(0),
+    [teamJob, setTeamJob] = state<any>(null),
     [toast, msg] = state(""),
     [expanded, toggle] = state(false);
   const menu = menus[page as keyof typeof menus];
@@ -127,7 +135,19 @@ function App() {
       msg(e.detail);
       timer = setTimeout(() => msg(""), 4800);
     });
-    return hub.subscribe((type) => {
+    let received = false;
+    hub.teamList().then(r => { if (!received) setTeamJob(r.progress); });
+    return hub.subscribe((type, job) => {
+      if (type === "teamProgress") {
+        received = true;
+        setTeamJob(job);
+      }
+      if (type === "teamDone") {
+        received = true;
+        setTeamJob(null);
+        notice((job.cancel ? "团队更新已取消" : "团队更新完成") +
+          " · 已处理 " + job.done + "/" + job.total + " 个账号" + (job.failed ? "，失败或不完整 " + job.failed : ""));
+      }
       if (type === "pickerSettings") {
         go("plugins", "picker");
         document.querySelector("main")?.scrollTo(0, 0);
@@ -143,7 +163,7 @@ function App() {
   const nav = (key, Icon, fn = () => go(key)) => (
     <button
       title={title[key]}
-      className={page === key ? "active" : ""}
+      aria-current={page === key ? "page" : undefined} className={page === key ? "active" : ""}
       onClick={fn}
     >
       <Icon />
@@ -226,9 +246,11 @@ function App() {
                     <span>{title[p]}</span>
                   </button>
                 ))}
+
               {nav("records", ListFilter)}
               {nav("contests", Trophy)}
               {nav("feed", CalendarDays)}
+              {nav("teams", Users,()=>go("teams","data"))}
               <span className="navGroup">训练工具</span>
               {nav("repo", FolderCode)}
               {config.pin && nav("picker", Shuffle)}
@@ -247,7 +269,17 @@ function App() {
             >
               <PanelLeft />
             </button>
-            {platforms.map((p) => (
+            {teamJob ? (
+              <div className="teamJob" role="status" aria-live="polite">
+                <strong>团队更新</strong>
+                <progress aria-label="团队更新进度" value={teamJob.done} max={teamJob.total} />
+                <span>{teamJob.done}/{teamJob.total} 个账号</span>
+                <span className="jobName" title={teamJob.name}>{teamJob.name} · {teamJob.p}</span>
+                <button disabled={teamJob.cancel} onClick={() => hub.teamCancel()}>
+                  {teamJob.cancel ? "正在取消" : "取消同步"}
+                </button>
+              </div>
+            ) : platforms.map((p) => (
               <button
                 className="status"
                 data-site={p}
@@ -280,9 +312,9 @@ function App() {
               </button>
             ))}
             <div style={{ flex: 1 }} />
-            <button className="refreshAll" onClick={() => hub.sync("ALL")}>
+            <button className="refreshAll" disabled={page==="teams" && !!teamJob} onClick={() => page==="teams"?hub.teamSync("","",""):hub.sync("ALL")}>
               <RefreshCw />
-              刷新全部
+              {page==="teams"?"更新全部成员":"刷新全部"}
             </button>
           </header>
           <article key={page} data-page={page}>
@@ -296,6 +328,7 @@ function App() {
               {page === "home" && <small>{date()}</small>}
             </h1>
             {page === "about" && tab === "version" && <VersionPanel />}
+            {page==="teams" && <TeamPage tab={tab} go={go} Curve={Curve} bands={ratingBands}/>}
             {data.CF && (
               <>
                 {page === "home" && <Home />}
@@ -319,12 +352,40 @@ function App() {
         </main>
       </div>
       {toast && (
-        <div role="status" className="toast" onClick={() => msg("")}>
-          {toast}
+        <div role="status" className="toast" data-feedback={feedbackKind(toast)} onClick={() => msg("")}>
+          {toast.split(/\n\s*at /)[0]}
         </div>
       )}
     </ctx.Provider>
   );
+}
+function feedbackKind(message) {
+  if (/失败|错误|异常|无法|error|failed|timeout/i.test(message)) return "error";
+  if (/取消|中断|警告|受限|warn|cancel/i.test(message)) return "warning";
+  if (/成功|已保存|完成|已更新|success/i.test(message)) return "success";
+  return "info";
+}
+function LogView({text}) {
+  const entries = text.split(/\r?\n/).filter(Boolean).reverse();
+  const labels = {error:"错误",warning:"警告",success:"成功",info:"信息"};
+  return <>
+    <div className="logRows" aria-label="最近日志" tabIndex={0}>
+      <div className="logColumns"><span>时间</span><span>级别</span><span>来源</span><span>内容</span></div>
+      {entries.slice(0,100).map((line,i) => {
+        const match = line.match(/^(\d{4}-\d\d-\d\dT[\d:.]+Z)\s+(.*)$/);
+        const body = match?.[2] || line;
+        const level = feedbackKind(body);
+        const source = body.match(/^(CF|AT|NC|picker|team\w*|repo|core|update\w*|plugin|store)\b/i)?.[1];
+        return <div key={i}>
+          <time title={match?.[1]}>{match ? time(match[1]) : "—"}</time>
+          <b data-feedback={level}>{labels[level]}</b>
+          <span>{source || "应用"}</span>
+          <span>{source ? body.slice(source.length).trim() || body : body}</span>
+        </div>;
+      })}
+    </div>
+    <details><summary>查看原始日志（{entries.length} 条）</summary><pre>{text}</pre></details>
+  </>;
 }
 function Account({ p }) {
   const { data } = useHub(),
@@ -451,12 +512,20 @@ function Sync({ p }) {
   const { data } = useHub(),
     x = data[p];
   return (
-    <div className="row syncBar">
-      <small>
-        {x.user && x.user + (x.bound ? "" : " · 已解绑")} {x.status}{" "}
-        {x.last && <small> · 最近尝试 {time(x.last)}</small>}
-        {x.at && " · 快照 " + time(x.at)} {x.reason && "不完整 " + x.reason}
-      </small>
+    <div className="row syncBar" data-site={p}>
+      <div className="syncSummary">
+        <div role="status">
+          {x.user && <strong>{x.user}{!x.bound && " · 已解绑"}</strong>}
+          <span data-feedback={x.busy ? "info" : x.reason ? "warning" : feedbackKind(x.status || "")}>
+            {x.busy && <progress aria-label="正在同步" />} {x.status}
+          </span>
+        </div>
+        <div className="syncDates">
+          {!!x.at && <small>快照 {time(x.at)}</small>}
+          {!!x.last && <small>最近尝试 {time(x.last)}</small>}
+          {x.reason && <small data-feedback="warning">不完整 · {x.reason}</small>}
+        </div>
+      </div>
       {x.migrationWarning && (
         <p className="form-error" role="alert">
           {x.migrationWarning}
@@ -506,7 +575,7 @@ const defaults = ["CF.rating", "CF.solved", "CF.attempted", "CF.total"];
 function Cards({ keys, kind = "Algorithm" }) {
   const { data, go } = useHub();
   return (
-    <div className="cards">
+    <div className="cards" role="group" aria-label="训练指标">
       {keys.map((k) => {
         const [p, m] = k.split("."),
           x = data[p],
@@ -636,9 +705,10 @@ function RatingChange({p,c,compact=false,onlyTier=false}) {
     </span>}
   </div>;
 }
-function Curve({ p, kind }) {
+function Curve({ p, kind, source = null as any, teamMember = false }) {
+  const [showBands, setShowBands] = state(true);
   const { data } = useHub();
-  const rows = data[p].contests
+  const rows = (source ?? data[p].contests)
     .filter((x) => x.kind === kind && x.rating != null)
     .reverse();
   const [left, setLeft] = state(0),
@@ -659,10 +729,11 @@ function Curve({ p, kind }) {
     high = Math.max(...items.map((x) => x.rating));
   const bands = ratingBands[p];
   const pad = Math.max(60, (high - low) * 0.08);
-  const bottom = Math.floor((low - pad) / 50) * 50;
+  const paddedBottom = Math.floor((low - pad) / 50) * 50;
+  const bottom = low >= 0 ? Math.max(0, paddedBottom) : paddedBottom;
   const top = Math.ceil((high + pad) / 50) * 50;
   const y = (v: number) => 242 - ((v - bottom) * 224) / (top - bottom);
-  const xy = (x, i) => [68 + (i * 814) / Math.max(1, count - 1), y(x.rating)];
+  const xy = (x, i) => [teamMember && count === 1 ? 475 : 68 + (i * 814) / Math.max(1, count - 1), y(x.rating)];
   const active = hover?.rating ?? items[count - 1].rating;
   const ticks = [
     top,
@@ -683,6 +754,9 @@ function Curve({ p, kind }) {
     <>
       <h3>
         {title[p]} · {kind} Rating <span className="spacer" />
+        <button type="button" aria-expanded={showBands} onClick={() => setShowBands(v => !v)}>
+          {showBands ? "收起分段" : "展开分段"}
+        </button>
         <button
           onClick={() => {
             setLeft(0);
@@ -693,7 +767,7 @@ function Curve({ p, kind }) {
           全部时间
         </button>
       </h3>
-      <div className="ratingPlot" data-site={p}>
+      <div className="ratingPlot" data-collapsed={!showBands || undefined} data-team-member={teamMember || undefined} data-site={p}>
         <div className="ratingKey" aria-label="Rating 分段">
           {bands
             .map(([v, name, color], i) => {
@@ -722,6 +796,7 @@ function Curve({ p, kind }) {
             .reverse()}
         </div>
         <div>
+          <div className="ratingCanvas">
           <svg
             className="curve"
             viewBox="0 0 900 260"
@@ -796,13 +871,14 @@ function Curve({ p, kind }) {
                 cy={xy(x, i)[1]}
                 r={hover === x ? 5 : 2}
                 fill="var(--accent)"
-              >
-                <title>
-                  {x.name} {x.rating}
-                </title>
-              </circle>
+                stroke="transparent" strokeWidth={8}
+                onMouseEnter={() => point(x)}
+              />
             ))}
           </svg>
+          {hover && items.includes(hover) && <RatingTip c={hover}
+            x={xy(hover,items.indexOf(hover))[0]/9} y={100*y(hover.rating)/260}/>}
+          </div>
           {last > 0 && (
             <div className="ratingRange">
               <div className="rangeRail">
@@ -1357,7 +1433,7 @@ function Table({ home = false }) {
             <>
               <Sync p={p} />
               <div className="row">
-                <select value={[7,30,90,180,365].find(n => start===ago(n-1) && end===ago(0) && n <= (config.span || 30)) ?? ""}
+                <select value={[7,30,90,180,365].find(n => start===ago(n-1) && end===ago(0)) ?? ""}
                   onChange={(e) => {
                     if (+e.target.value) {
                       A(ago(+e.target.value - 1));
@@ -1366,7 +1442,7 @@ function Table({ home = false }) {
                   }}
                 >
                   <option value="">自定义</option>
-                  {[7,30,90,180,365].filter(n => n <= (config.span || 30)).map((n) => (
+                  {[7,30,90,180,365].map((n) => (
                     <option key={n} value={n}>
                       最近 {n} 天
                     </option>
@@ -1499,9 +1575,41 @@ function Table({ home = false }) {
     </>
   );
 }
+function Hint({text}) {
+  const [pos, place] = state<{left:number;top:number;above:boolean} | null>(null);
+  function show(e) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const width = Math.min(224, window.innerWidth - 24);
+    const above = r.bottom + 100 > window.innerHeight;
+    place({
+      left: Math.max(12, Math.min(r.left + r.width/2 - width/2, window.innerWidth-width-12)),
+      top: above ? r.top-6 : r.bottom+6, above,
+    });
+  }
+  effect(() => {
+    if (!pos) return;
+    const close = () => place(null);
+    window.addEventListener("scroll",close,true);
+    window.addEventListener("resize",close);
+    return () => {
+      window.removeEventListener("scroll",close,true);
+      window.removeEventListener("resize",close);
+    };
+  },[pos]);
+  return <span className="helpMark" tabIndex={0} role="note" aria-label={text}
+    onMouseEnter={show} onFocus={show} onMouseLeave={() => place(null)}
+    onBlur={() => place(null)} onClick={e => {e.preventDefault();show(e);}}
+    onKeyDown={e => {if(e.key==="Escape") place(null);}}>
+    <HintIcon size={16} strokeWidth={1.8} aria-hidden="true"/>
+    {pos && createPortal(<span className="helpBubble" role="tooltip"
+      style={{left:pos.left,top:pos.top,transform:pos.above ? "translateY(-100%)" : undefined}}>
+      {text}
+    </span>,document.body)}
+  </span>;
+}
 function Options({ tab }) {
   const { config: c, option, data, go } = useHub();
-  const [logs, L] = state("");
+  const [logs, L] = state<string | null>(null);
   const [runtime, setRuntime] = state<any>(null);
   effect(() => {
     if (tab !== "pluginSettings") return;
@@ -1581,7 +1689,7 @@ function Options({ tab }) {
                 注册目录　{registered}
               </p>
             )}
-            <p>迁移后应用会自动重启。模板仓库和已导出的文件保留在原位置。</p>
+            <Hint text="迁移后自动重启，模板和导出文件不移动。"/>
             <h3>总览指标</h3>
             <div className="metricGroups">
               {platforms.map(p => <fieldset key={p} data-site={p}>
@@ -1624,7 +1732,7 @@ function Options({ tab }) {
       {tab === "sync" && (
         <>
           <section>
-            <h2>同步与数据</h2>
+            <h2>同步与数据 <Hint text="应用运行时才会定时刷新。"/></h2>
             <div className="scroll"><table className="syncSettings">
               <thead><tr><th>平台</th><th>启动时刷新</th><th>刷新周期</th><th>保留明细</th></tr></thead>
               <tbody>{platforms.map(p => (
@@ -1657,19 +1765,31 @@ function Options({ tab }) {
                 />{" "}
                 条</td>
               </tr>))}</tbody></table></div>
-            <p>定时刷新仅在应用运行时生效，退出后停止。保留明细条数不影响累计统计。</p>
-            <label>历史查询上限　
-            <select
-              value={c.span || 30}
-              onChange={(e) => option("span", +e.target.value)}
-            >
-              {(c.span===730 ? [30,90,180,365,730] : [30,90,180,365]).map((n) => (
-                <option value={n} key={n}>
-                  {n} 天
-                </option>
-              ))}
-            </select></label>
-            <p>历史查询默认选中最近 30 天。需要查看更长区间时，可提高上限并调整查询日期。</p>
+            <div className="syncRules">
+            <label><span>已同步 ID 更新规则 <Hint text="首次同步全部记录。之后可只更新近期记录。"/></span>
+              <select value={c.syncAllHistory ? "all" : "window"}
+                onChange={e => option("syncAllHistory", e.target.value === "all")}>
+                <option value="window">根据时间和条数查询</option>
+                <option value="all">更新全部历史记录</option>
+              </select>
+            </label>
+            {!c.syncAllHistory && <div className="row">
+              {([["syncDays","回查时间",30,180,"天",30],["syncCount","回查条数",300,5000,"条",1000]] as const).map(([key,label,min,max,unit,initial]) =>
+                <label key={key}>{label}
+                  <input key={c[key] ?? initial} type="number" min={min} max={max} step={1}
+                    defaultValue={c[key] ?? initial}
+                    onKeyDown={e => {if(e.key==="Enter") e.currentTarget.blur();}}
+                    onBlur={e => {
+                      const el=e.currentTarget;
+                      if (!el.value || !el.validity.valid) {
+                        el.value=String(c[key] ?? initial);
+                        notice(label+"请输入 "+min+" 至 "+max+" 的整数");
+                      } else if (+el.value !== (c[key] ?? initial)) option(key,+el.value);
+                    }}/>
+                  {unit}<Hint text={min+"–"+max+" "+unit}/>
+                </label>)}
+            </div>}
+            </div>
           </section>
         </>
       )}
@@ -1677,7 +1797,7 @@ function Options({ tab }) {
         <>
           <section>
             <h2>模板仓库</h2>
-            <p>模板保存在本机，切换目录不会移动原文件。</p>
+            <Hint text="切换目录不会移动模板。"/>
             {!c.repo && <p>尚未指定目录</p>}
             {c.repo && (
               <p style={{ overflowWrap: "anywhere" }}>当前仓库　{c.repo}</p>
@@ -1694,12 +1814,12 @@ function Options({ tab }) {
             <h2>插件</h2>
             <div className="prefGroup"><strong>侧栏入口</strong><div>
               {check("pin", "固定 CF 抽题到侧栏")}
-              <p>在「训练工具」下显示 CF Random Picker 入口。</p>
+              <Hint text="在侧栏显示抽题入口。"/>
             </div></div>
             <div className="prefGroup"><strong>运行环境</strong><div>
               <span className="softTag">{runtime?.exe ? "自定义" : "内置"} · {runtime?.env || "等待环境信息"}</span>{" "}
               <button onClick={() => go("plugins", "picker")}>管理运行环境</button>
-              <p>可在抽题页底部切换 Python 解释器。</p>
+              <Hint text="在抽题页底部切换 Python。"/>
             </div></div>
             <div className="prefGroup"><strong>日志与目录</strong><div><div className="row">
               <button onClick={async () => L(await hub.logs())}>
@@ -1717,8 +1837,8 @@ function Options({ tab }) {
                 清空日志
               </button>
             </div>
-              <p>日志用于排查同步和抽题问题。清空后无法恢复。</p>
-              {logs && <pre>{logs}</pre>}
+              <Hint text="清空后无法恢复日志。"/>
+              {logs ? <LogView text={logs}/> : logs === "" && <p role="status">暂无日志</p>}
             </div></div>
           </section>
         </>
@@ -2851,7 +2971,7 @@ function VersionPanel(){
  <button onClick={()=>hub.updateOpenRelease(s.id)}>打开发布页 ↗</button></div>
  <article aria-live="polite">
  <strong>{s.channel?(s.channel==="beta"?"预览版 · ":"正式版 · "):""}{labels[s.stage]} {s.version&&" v"+s.version}</strong>
- {s.time&&<small>上次检查 {new Date(s.time).toLocaleString()}</small>}
+ {s.time&&<small>上次检查 {time(s.time)}</small>}
  {s.message&&<p>{s.message}</p>}
  {s.notes&&<details key={s.time} open={s.channel==="stable"}><summary>更新说明 {s.date&&new Date(s.date).toLocaleDateString()}</summary><ReleaseNotes source={s.notes}/></details>}
  {s.stage==="downloading"&&s.total>0&&<><progress value={s.size} max={s.total}/><small>{Math.floor(s.size*100/s.total)}%　{mb(s.size)} / {mb(s.total)} MB　{mb(s.speed)} MB/s</small></>}

@@ -121,6 +121,7 @@ function normalize(p, r) {
     raw,
     name: r.problem?.name || r.problem_id,
     rating: r.problem?.rating,
+    tags: r.problem?.tags,
     lang: r.programmingLanguage || r.language,
     ms: isCF ? r.timeConsumedMillis : r.execution_time,
     kb: Number.isFinite(isCF ? r.memoryConsumedBytes : r.memory) ? (isCF ? r.memoryConsumedBytes : r.memory) / 1024 : undefined,
@@ -147,6 +148,7 @@ function summarize(rows) {
         problem: r.problem,
         link: r.link || r.problem,
         rating: r.rating,
+        tags: r.tags,
         count: 0,
         ac: 0,
         last: 0,
@@ -179,13 +181,19 @@ function summarize(rows) {
     ),
   };
 }
-async function pages(p, user, request, previous = [], progress = () => {}) {
+async function pages(p, user, request, previous = [], progress = () => {}, rule = null) {
   const rows = new Map(),
     isCF = p === "CF",
     limit = isCF ? 1000 : 500;
-  const anchor = isCF
-    ? previous[Math.min(99, previous.length - 1)]
-    : previous[Math.min(limit, previous.length) - 1];
+  // Recheck cached submissions up to either bound. Always overlap at least
+  // one known ID so long offline periods cannot leave a gap in new records.
+  let overlap = Math.min(isCF ? 100 : limit, previous.length);
+  if (rule && previous.length) {
+    overlap = 1;
+    while (overlap < previous.length && overlap < rule.count &&
+      previous[overlap].at >= rule.since) overlap++;
+  }
+  const anchor = previous[overlap - 1];
   let cursor = isCF ? 1 : anchor ? Math.floor(anchor.at / 1000) : 0,
     first,
     reason = "";
@@ -204,10 +212,10 @@ async function pages(p, user, request, previous = [], progress = () => {}) {
       rows.set(row.id, row);
     }
   }
-  const page = (n) =>
+  const page = (n, count = limit) =>
     request(
       isCF
-        ? cf("user.status", { handle: user, from: n, count: limit })
+        ? cf("user.status", { handle: user, from: n, count })
         : "https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?" +
             new URLSearchParams({ user, from_second: n }),
     );
@@ -297,9 +305,12 @@ async function pages(p, user, request, previous = [], progress = () => {}) {
     }
     return finishAT();
   }
-  let lastId;
+  // Size CF reads to the cached overlap. Full scans keep the normal page size.
+  const bounded = !!(rule && anchor);
+  let lastId, matched = 0;
+  let count = bounded ? Math.min(limit, Math.max(32, overlap)) : limit;
   while (true) {
-    const list = await page(cursor),
+    const list = await page(cursor, count),
       before = rows.size;
     absorb(list);
     progress(rows.size);
@@ -312,23 +323,28 @@ async function pages(p, user, request, previous = [], progress = () => {}) {
       if (anchor && rows.has(anchor.id)) {
         if (
           previous
-            .slice(0, Math.min(100, previous.length))
+            .slice(0, overlap)
             .some((r) => !rows.has(r.id))
         )
           return pages(p, user, request, [], progress);
         break;
       }
-      if (list.length < limit) break;
+      if (list.length < count) break;
       if (rows.size === before) {
         reason = "重复页";
         break;
       }
       lastId = list.at(-1).id;
-      cursor += limit - 1;
+      cursor += list.length - 1;
+      if (bounded) {
+        while (matched < overlap && rows.has(previous[matched].id)) matched++;
+        // Keep one shared ID across pages. Catch up long gaps in large pages.
+        count = matched ? Math.min(limit, overlap - matched + 1) : limit;
+      }
     }
   }
   if (isCF && !reason) {
-    const head = await page(1);
+    const head = await page(1, bounded ? 32 : limit);
     absorb(head);
     if (first.length && !head.some((x) => x.id === first[0].id))
       reason = "首页已变动";

@@ -39,7 +39,7 @@ Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https:
 
 ### 运行时与打包内容
 
-以下版本对应 v1.0.0，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
+以下版本对应 v1.3.0，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
 
 | 组件 | 版本 | 许可 | 说明 |
 |---|---|---|---|
@@ -57,6 +57,8 @@ Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https:
 | lucide-react | 0.563.0 | ISC，部分图标源自 Feather（MIT） | 界面图标 |
 | highlight.js | 11.11.1 | BSD-3-Clause | 代码高亮 |
 | adm-zip | 0.5.16 | MIT | ZIP 读写 |
+| Marked | 15.0.12 | MIT | 解析更新说明中的 Markdown |
+| DOMPurify | 3.5.2 | MPL-2.0 或 Apache-2.0 | 过滤更新说明中的 HTML |
 
 Python 依赖的许可文件见相应 dist-info；项目许可、本说明和打包的 JavaScript 依赖许可文本随安装版 `resources/NOTICES.txt` 分发。
 

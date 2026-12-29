@@ -108,7 +108,7 @@ async function main() {
     `installation manifest: ${manifestFiles.length} files, ${manifestDirs.length} directories`,
   );
   fs.mkdirSync("release", { recursive: true });
-  exec("runtime/nsis/makensis.exe", ["/V2","/INPUTCHARSET", "UTF8", "/DAPP_VERSION="+version, "setup.nsi"], {
+  exec("runtime/nsis/makensis.exe", ["/V2","/INPUTCHARSET", "UTF8", "/DAPP_VERSION="+version, "/DFILE_VERSION="+require("./release.cjs").fileVersion(version), "setup.nsi"], {
     stdio: "inherit",
   });
 }
