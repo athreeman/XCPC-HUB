@@ -23,7 +23,8 @@ async function lookup(beta, signal) {
   try {
     return await queryApi(beta,AbortSignal.any([signal,AbortSignal.timeout(10000)]));
   } catch(error) {
-    if(beta || signal.aborted) throw error;
+    if (signal.aborted) throw error;
+    if (beta) return require("./update-list.cjs").previewListing(signal);
     // GitHub's public latest release redirect is independent of REST quota.
     const response=await updateRequest(repo+"/latest",signal);
     response.body?.destroy();
@@ -58,7 +59,7 @@ async function queryApi(beta, signal) {
   if (!best && !beta) throw Error("正式版信息不符合发行规范");
   return best;
 }
-function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
+function create({ win, emit, blocked, quit, log, startupEnabled }) {
   let status = { stage: "idle" },
     release,
     controller,
@@ -98,7 +99,20 @@ function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
       });
     return task;
   }
-  async function check(channel, auto = false) {
+  const background = new AbortController();
+  let pending;
+  function present(result, channel) {
+    release = result;
+    status = { channel, time: Date.now() };
+    if (!release) return set("empty");
+    const diff = compare(release.version, current);
+    set(diff > 0 ? "available" : diff === 0 ? "latest" : "older", {
+      id: release.id, version: release.version,
+      notes: String(release.body || "").slice(0, 65536),
+      date: release.published_at,
+    });
+  }
+  async function check(channel) {
     if (
       !["stable", "beta"].includes(channel) ||
       ready ||
@@ -112,40 +126,9 @@ function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
       release = null;
       status = { channel, time: Date.now() };
       set("checking");
-      release = await lookup(
-        beta,
-        AbortSignal.any([signal, AbortSignal.timeout(20000)]),
-      );
-      if (!release) return set("empty");
-      const diff = compare(release.version, current);
-      set(diff > 0 ? "available" : diff === 0 ? "latest" : "older", {
-        id: release.id,
-        version: release.version,
-        notes: String(release.body || "").slice(0, 65536),
-        date: release.published_at,
-      });
+      const result = await lookup(beta, AbortSignal.any([signal, AbortSignal.timeout(20000)]));
+      if (!closed) present(result, channel);
     });
-    if (
-      !auto ||
-      closed ||
-      status.stage !== "available" ||
-      status.channel !== "stable" ||
-      notified.has(status.version)
-    )
-      return;
-    notified.add(status.version);
-    const id = status.id;
-    const { response } = await dialog.showMessageBox(win, {
-      message: "发现正式版 v" + status.version,
-      detail: "当前版本 v" + current + "\n点击「查看详情」阅读本次更新说明。",
-      buttons: ["立即下载", "查看详情", "稍后提醒"],
-      cancelId: 2,
-      defaultId: 1,
-    });
-    if (closed || id !== status.id || response === 2) return;
-    show();
-    emit("showUpdate");
-    if (response === 0) await start(id);
   }
   function start(id) {
     if (
@@ -167,6 +150,10 @@ function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
       }) !== 1
     )
       return;
+    if (pending) {
+      pending = null;
+      emit("stableNotice", "");
+    }
     return run(async (signal) => {
       set("downloading", { size: 0, total: 0, speed: 0, message: "" });
       ready = await download(release, signal, (size, total, speed) =>
@@ -227,11 +214,35 @@ function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
       }
     });
   }
-  const automatic = () =>
-    check("stable", true).catch((e) => log.add("update: " + e.name));
+  async function automatic() {
+    try {
+      if (closed || ready || handed) return;
+      const result = await lookup(false, AbortSignal.any([background.signal, AbortSignal.timeout(20000)]));
+      if (closed || ready || handed || !result) return;
+      if (!task && (status.stage === "idle" || status.automatic)) {
+        present(result, "stable");
+        status.automatic = true;
+      }
+      if (compare(result.version, current) <= 0 || notified.has(result.version)) return;
+      notified.add(result.version);
+      pending = result;
+      emit("stableNotice", result.version);
+    } catch (e) {
+      if (!closed) log.add("update: " + e.name);
+    }
+  }
   return {
     methods: {
-      updateStatus: () => status,
+      updateStatus: () => ({ ...status, noticeVersion: pending?.version }),
+      updateNotice: (version, view) => {
+        if (!pending || pending.version !== version || closed || typeof view !== "boolean") return false;
+        if (view && (task || ready || handed)) return false;
+        const selected = pending;
+        pending = null;
+        if (view) present(selected, "stable");
+        emit("stableNotice", "");
+        return true;
+      },
       updateCheck: (c) => check(c),
       updateDownload: start,
       updateCancel: () => {
@@ -255,12 +266,13 @@ function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
       if (current.includes("-")) return;
       if (startupEnabled()) first = setTimeout(() => {
         if (startupEnabled()) automatic();
-      }, 10000);
+      }, 3000);
       interval = setInterval(automatic, 86400000);
     },
     installing: () => status.stage === "installing",
     async stop() {
       closed = true;
+      background.abort();
       clearTimeout(first);
       clearInterval(interval);
       controller?.abort();

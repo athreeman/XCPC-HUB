@@ -109,6 +109,7 @@ function App() {
     [data, put] = state<any>({}),
     [rev, tick] = state(0),
     [teamJob, setTeamJob] = state<any>(null),
+    [updateNotice, setUpdateNotice] = state(""),
     [toast, msg] = state(""),
     [expanded, toggle] = state(false);
   const menu = menus[page as keyof typeof menus];
@@ -135,6 +136,8 @@ function App() {
       msg(e.detail);
       timer = setTimeout(() => msg(""), 4800);
     });
+    let receivedUpdate = false;
+    hub.updateStatus().then(s => { if (!receivedUpdate) setUpdateNotice(s.noticeVersion || ""); });
     let received = false;
     hub.teamList().then(r => { if (!received) setTeamJob(r.progress); });
     return hub.subscribe((type, job) => {
@@ -152,7 +155,10 @@ function App() {
         go("plugins", "picker");
         document.querySelector("main")?.scrollTo(0, 0);
       }
-      if (type === "showUpdate") go("about","version");
+      if (type === "stableNotice") {
+        receivedUpdate = true;
+        setUpdateNotice(job);
+      }
       if (type === "settings") go("settings");
       if (type === "data") refresh();
     });
@@ -317,6 +323,18 @@ function App() {
               {page==="teams"?"更新全部成员":"刷新全部"}
             </button>
           </header>
+          {updateNotice && (
+            <section className="stableNotice" role="status">
+              <strong>发现新正式版 v{updateNotice}</strong>
+              <span>当前版本 v{__APP_VERSION__}</span>
+              <button className="primary" onClick={async () => {
+                if (!await hub.updateNotice(updateNotice, true)) return notice("请先完成当前更新任务");
+                go("about", "version");
+                document.querySelector("main")?.scrollTo(0, 0);
+              }}>查看更新</button>
+              <button onClick={() => hub.updateNotice(updateNotice, false)}>稍后再说</button>
+            </section>
+          )}
           <article key={page} data-page={page}>
             <h1>
               {title[page]}
@@ -2961,7 +2979,7 @@ function VersionPanel(){
  <h2>软件更新</h2>
  {__APP_VERSION__.includes("-")?<small>当前为预览版，请手动检查更新。</small>:<>
  <label className="updatePreference">
- <span><strong>启动时检查正式版更新</strong><small>仅检测正式版。关闭后，仍会在连续运行每满 24 小时时检查一次。</small></span>
+ <span><strong>启动时检查正式版更新</strong><small>有新正式版时在应用内提醒。关闭后，仍会每 24 小时检查一次。</small></span>
  <input type="checkbox" role="switch" aria-label="启动时检查正式版更新" checked={config.updateOnStart !== false} disabled={saving} onChange={e=>changeStartup(e.target.checked)}/>
  </label>
  {saveError&&<small role="alert">{saveError}</small>}

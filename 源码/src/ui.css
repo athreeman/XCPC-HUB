@@ -1660,3 +1660,20 @@ main .accountCard .syncBar {padding:12px;border-radius:8px;background-color:var(
 .tmSingleSync { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; }
 .layout main .tmSingleSync button.link { font-size:12px; padding:0; min-height:0; }
 .tmSingleSync details[open] { flex-basis:100%; }
+
+main > .stableNotice {
+  position: sticky;
+  top: 58px;
+  margin: 0;
+  border-radius: 0;
+  z-index: 11;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 26px;
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  border-bottom: 1px solid var(--line);
+}
+.stableNotice strong { color: var(--accent); }
+.stableNotice span { margin-right: auto; font-size: 13px; }

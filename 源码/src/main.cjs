@@ -136,7 +136,7 @@ else {
         }
       }
       const updater = require("./updater.cjs").create({
-        win, emit, show, quit, log, startupEnabled: () => config.updateOnStart !== false, blocked: () => dirty || !!quitting,
+        win, emit, quit, log, startupEnabled: () => config.updateOnStart !== false, blocked: () => dirty || !!quitting,
       });
       const methods = {
         ...updater.methods,

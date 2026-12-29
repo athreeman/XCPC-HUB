@@ -28,7 +28,19 @@ npm.cmd test
 
 在源码目录运行 npm.cmd run release。命令编译生产应用、版本比较工具和两个发行程序，并在上一级 release 目录生成两个 EXE 与 SHA256SUMS.txt。同名附件会被替换。检查与测试需独立执行。单独构建卸载工具可使用 npm.cmd run dist:uninstaller。重新生成附件后需同步更新哈希。
 
-GitHub 标签使用 v 加版本号，Beta 与 RC 勾选预发布。上传完整安装包、独立卸载工具及校验清单，保留原文件名。发布前先维护根目录 UPDATELOG.md，标题格式为 `## v1.3.1 · 本版主题`，正文需包含两个 EXE 的准确文件名。完整构建会提取对应段落生成 `release/UPDATELOG.md`，用于 GitHub Release 正文。更改发行附件后重新运行完整构建。
+### 版本与发布渠道
+
+| 渠道 | package.json 版本示例 | GitHub 标签示例 | GitHub Pre-release |
+| --- | --- | --- | --- |
+| 正式版 | `1.3.2` | `v1.3.2` | 不勾选 |
+| Beta | `1.3.2-beta.1` | `v1.3.2-beta.1` | 勾选 |
+| RC | `1.3.2-rc.1` | `v1.3.2-rc.1` | 勾选 |
+
+启动检查与定时检查只查询正式版。预览版由用户手动查询。GitHub API 不可用时，正式版检查会访问最新正式发布页，预览版检查通过 `src/update-list.cjs` 读取公开发布列表中的标签及预发布标识。
+
+发布前维护根目录 `UPDATELOG.md`，标题格式为 `## v1.3.2 · 本版主题`，正文列出两个 EXE 的准确文件名。完整构建会提取对应章节并覆盖 `release/UPDATELOG.md`。将该文件的内容用作 GitHub Release 正文，上传同一批次的完整安装包、独立卸载工具和 `SHA256SUMS.txt`，保留原文件名。
+
+`README.md` 和 `THIRD_PARTY.md` 各自包含中英文内容。更新版本时同步维护两种语言的文件名、使用说明和数据来源，保留历史版本说明与许可原文。安装版的 `resources/NOTICES.txt` 在打包时生成，后续编辑仓库文档不会改动已生成的安装包。
 
 ## Git 提交范围
 
