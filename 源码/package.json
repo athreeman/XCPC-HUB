@@ -1,6 +1,6 @@
 {
   "name": "xcpc-hub",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "main": "out/main.cjs",
   "license": "MIT",
   "scripts": {
@@ -8,16 +8,20 @@
     "build": "node build.cjs",
     "dev": "npm run build && runtime\\dev\\electron.exe .",
     "test": "runtime\\python\\python.exe -B tests\\picker_test.py && node --test tests/*.cjs",
-    "dist:win": "node build.cjs --production && node package.cjs"
+    "dist:win": "node build.cjs --production && node package.cjs",
+    "dist:uninstaller": "node release.cjs uninstall",
+    "release": "node release.cjs all"
   },
   "devDependencies": {
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "adm-zip": "0.5.16",
+    "dompurify": "3.5.2",
     "electron": "41.0.0",
     "esbuild": "0.27.3",
     "highlight.js": "11.11.1",
     "lucide-react": "0.563.0",
+    "marked": "15.0.12",
     "prettier": "3.6.2",
     "rcedit": "5.0.2",
     "react": "19.2.4",

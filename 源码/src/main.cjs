@@ -135,7 +135,11 @@ else {
           return false;
         }
       }
+      const updater = require("./updater.cjs").create({
+        win, emit, show, quit, log, startupEnabled: () => config.updateOnStart !== false, blocked: () => dirty || !!quitting,
+      });
       const methods = {
+        ...updater.methods,
         openFloat,
         closeFloat: () => floating?.close(),
         pickerSettings: () => {
@@ -212,6 +216,7 @@ else {
           if (
             !Object.hasOwn(
               {
+                updateOnStart: 1,
                 theme: 1,
                 pin: 1,
                 cards: 1,
@@ -390,7 +395,7 @@ else {
         )
           throw Error("拒绝调用");
         try {
-          if (quitting) throw Error("程序正在退出");
+          if (quitting || updater.installing()) throw Error("程序正在退出");
           const result = await methods[key](...args);
           if (["remove", "undo", "clear", "parameters"].includes(key))
             emit("picker");
@@ -411,7 +416,7 @@ else {
           log.add("quit requested");
           // Stop accepting new work and wait for both services to release
           // their transports and child processes before closing SQLite.
-          const waiting = [Promise.resolve(feed.stop())];
+          const waiting = [Promise.resolve(feed.stop()), updater.stop()];
           try {
             waiting.push(Promise.resolve(core?.stop()));
           } catch (e) {
@@ -485,6 +490,7 @@ else {
       core?.start();
       pick.start();
       feed.start();
+      updater.start();
     })
     .catch((e) => {
       dialog.showErrorBox("启动失败，原始数据已保留", String(e));

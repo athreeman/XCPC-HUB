@@ -2,39 +2,29 @@
 !define HUBKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub"
 Var PreviousDir
 Var PreviousVersion
+Var PreviousComparison
 Var ResetData
 Var IsUpgrade
 
 ; All released installers register a quoted UninstallString. Only accept
-; candidates with our own Electron payload and a numeric package version.
+; candidates with our own Electron payload and a supported package version.
 Function DetectHub
   StrCmp $PreviousDir "" miss
   IfFileExists "$PreviousDir\electron.exe" 0 miss
   IfFileExists "$PreviousDir\Uninstall.exe" 0 miss
   IfFileExists "$PreviousDir\resources\app\out\main.cjs" 0 miss
-  ClearErrors
-  FileOpen $0 "$PreviousDir\resources\app\package.json" r
-  IfErrors miss
-  FileRead $0 $1
-  FileClose $0
-  StrCpy $2 '{"name":"xcpc-hub","version":"'
-  StrLen $3 $2
-  StrCpy $4 $1 $3
-  StrCmp $4 $2 0 miss
-  StrCpy $PreviousVersion ""
-loop:
-  StrCpy $4 $1 1 $3
-  StrCmp $4 '"' done
-  StrCmp $4 "" miss
-  StrCmp $4 "." append
-  IntOp $5 $4 + 0
-  StrCmp $5 $4 0 miss
-append:
-  StrCpy $PreviousVersion "$PreviousVersion$4"
-  IntOp $3 $3 + 1
-  Goto loop
-done:
-  StrCmp $PreviousVersion "" miss
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR"
+  File /oname=compare.exe "runtime\compare.exe"
+  nsExec::ExecToStack '"$PLUGINSDIR\compare.exe" "$PreviousDir\resources\app\package.json" "${APP_VERSION}"'
+  Pop $PreviousComparison
+  Pop $PreviousVersion
+  StrCmp $PreviousComparison 0 valid
+  StrCmp $PreviousComparison 1 valid
+  StrCmp $PreviousComparison 2 valid
+  MessageBox MB_OK|MB_ICONSTOP "无法确认已有程序的版本，请检查安装目录及 .NET Framework 环境。" /SD IDOK
+  Abort
+valid:
   Return
 miss:
   StrCpy $PreviousDir ""
@@ -42,6 +32,18 @@ miss:
 FunctionEnd
 
 Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/HUBPID=" $1
+  IfErrors noParent
+  System::Call 'kernel32::OpenProcess(i 0x100000, i 0, i r1) p.r2'
+  StrCmp $2 0 noParent
+  System::Call 'kernel32::WaitForSingleObject(p r2, i 90000) i.r3'
+  System::Call 'kernel32::CloseHandle(p r2)'
+  StrCmp $3 0 noParent
+  MessageBox MB_OK|MB_ICONSTOP "请退出 XCPC Hub 后重新安装。" /SD IDOK
+  Abort
+noParent:
   StrCpy $ResetData 0
   ReadRegStr $PreviousDir HKCU "${HUBKEY}" "InstallLocation"
   Call DetectHub
@@ -58,19 +60,18 @@ unquoted:
   Call DetectHub
   StrCmp $PreviousDir "" finish
 found:
-  ${VersionCompare} "$PreviousVersion" "1.0.0" $0
+  StrCpy $0 $PreviousComparison
   StrCmp $0 0 same
   StrCmp $0 1 downgrade dataChoice
 same:
-  MessageBox MB_OK|MB_ICONINFORMATION "已安装 XCPC Hub v$PreviousVersion，与当前安装包版本相同。点击“确定”关闭安装程序。" /SD IDOK
-  Quit
+  MessageBox MB_OKCANCEL|MB_ICONQUESTION "已安装 XCPC Hub v$PreviousVersion，是否重新安装此版本？" /SD IDCANCEL IDOK dataChoice IDCANCEL cancel
 downgrade:
-  MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "已安装 XCPC Hub v$PreviousVersion，当前安装包为 v1.0.0。$\r$\n$\r$\n回滚可能导致数据不兼容、设置丢失或程序无法启动。请自行承担回滚风险。$\r$\n$\r$\n点击“确定”继续，或点击“取消”退出。" /SD IDCANCEL IDCANCEL cancel
-  MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "再次确认：是否将 XCPC Hub 从 v$PreviousVersion 回滚至 v1.0.0？$\r$\n$PreviousDir$\r$\n$\r$\n点击“确定”后选择是否保留数据。" /SD IDCANCEL IDCANCEL cancel
+  MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "已安装 XCPC Hub v$PreviousVersion，当前安装包为 v${APP_VERSION}。$\r$\n$\r$\n回滚可能导致数据不兼容、设置丢失或程序无法启动。请自行承担回滚风险。$\r$\n$\r$\n点击“确定”继续，或点击“取消”退出。" /SD IDCANCEL IDCANCEL cancel
+  MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION|MB_DEFBUTTON2 "再次确认：是否将 XCPC Hub 从 v$PreviousVersion 回滚至 v${APP_VERSION}？$\r$\n$PreviousDir$\r$\n$\r$\n点击“确定”后选择是否保留数据。" /SD IDCANCEL IDCANCEL cancel
 dataChoice:
   StrCpy $INSTDIR "$PreviousDir"
   StrCpy $IsUpgrade 1
-  MessageBox MB_YESNOCANCEL|MB_ICONQUESTION "XCPC Hub v$PreviousVersion → v1.0.0$\r$\n$PreviousDir$\r$\n$\r$\n是否保留账号、设置、刷题与比赛记录、抽题数据？$\r$\n是：保留现有数据。$\r$\n否：永久清除应用数据，不创建备份。$\r$\n取消：退出安装。" /SD IDYES IDYES preserve IDCANCEL cancel
+  MessageBox MB_YESNOCANCEL|MB_ICONQUESTION "XCPC Hub v$PreviousVersion → v${APP_VERSION}$\r$\n$PreviousDir$\r$\n$\r$\n是否保留账号、设置、刷题与比赛记录、抽题数据？$\r$\n是：保留现有数据。$\r$\n否：永久清除应用数据，不创建备份。$\r$\n取消：退出安装。" /SD IDYES IDYES preserve IDCANCEL cancel
   MessageBox MB_YESNO|MB_DEFBUTTON2|MB_ICONEXCLAMATION "确认在更新成功后永久删除账号、设置、缓存和抽题数据？此操作无法撤销。外部模板和导出的文件不受影响。选择“否”将保留数据。" /SD IDNO IDYES reset
   Goto preserve
 reset:

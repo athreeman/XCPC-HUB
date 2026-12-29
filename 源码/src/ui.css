@@ -1432,3 +1432,30 @@ main .feedSources {background-color:var(--inset);padding:10px 12px;border-radius
 main .accountCard .syncBar {padding:12px;border-radius:8px;background-color:var(--inset);border:1px solid var(--line)}
 .cfFloat .cfHead {background-color:var(--toolbar)}
 .cfFloat .cfList {background-color:var(--panel)}
+.hubUpdate {display:grid;gap:14px;margin-top:16px}
+.hubUpdate h2,.hubUpdate p {margin:0}
+.hubUpdate div {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hubUpdate article {display:grid;gap:10px;background:var(--inset);padding:18px;border-radius:12px;min-width:0}
+.hubUpdate small {color:var(--muted)}
+.hubUpdate summary {cursor:pointer;color:var(--accent)}
+.hubUpdate p {white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.hubUpdate progress {width:100%;accent-color:var(--accent)}
+.hubUpdate div:empty {display:none}
+.hubUpdate .updatePreference {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 16px;background:var(--inset);border-radius:12px;cursor:pointer}
+.updatePreference small {display:block;margin-top:5px;line-height:1.55}
+.hubUpdate .updatePreference input {appearance:none;flex:none;width:42px;height:24px;min-height:0;border:0;border-radius:14px;background:var(--muted);padding:3px;cursor:pointer}
+.updatePreference input::before {content:"";display:block;background:white;width:18px;height:18px;border-radius:50%;transition:transform .15s}
+.hubUpdate .updatePreference input:checked {background:var(--accent)}
+.updatePreference input:checked::before {transform:translateX(18px)}
+.updatePreference input:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.hubUpdate details {min-width:0}
+.hubUpdate .releaseNotes {display:block;margin:12px 0 0;padding:4px 16px 12px;max-height:42vh;overflow:auto;line-height:1.7;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.hubUpdate .releaseNotes p {white-space:normal;max-height:none;overflow:visible;margin:.5em 0}
+.releaseNotes :is(h1,h2,h3,h4,h5,h6) {font-size:1.08em;margin:1em 0 .45em;color:var(--ink)}
+.releaseNotes :is(h1,h2) {font-size:1.22em}
+.releaseNotes :is(ul,ol) {padding-left:1.6em;margin:.45em 0}
+.releaseNotes :is(pre,code) {background:var(--inset);border-radius:5px;padding:2px 5px}
+.releaseNotes pre {overflow:auto;padding:12px}
+.releaseNotes blockquote {margin:10px 0;border-left:3px solid var(--accent);padding-left:12px;color:var(--muted)}
+.releaseNotes table {width:100%;border-collapse:collapse}
+.releaseNotes :is(th,td) {position:static;text-align:left;white-space:normal;border:1px solid var(--line);padding:6px 10px}

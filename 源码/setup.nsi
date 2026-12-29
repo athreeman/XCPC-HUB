@@ -1,10 +1,13 @@
 ﻿Unicode true
+!ifndef APP_VERSION
+!error "Missing APP_VERSION"
+!endif
 !include "LogicLib.nsh"
 !include "data-location.nsh"
 Icon "assets\icon.ico"
 UninstallIcon "assets\icon.ico"
 Name "XCPC Hub"
-OutFile "release\XCPC-Hub-1.0.0-x64.exe"
+OutFile "release\XCPC-Hub-${APP_VERSION}-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\XCPC Hub"
 SetCompressor zlib
@@ -136,7 +139,7 @@ Delete "$DESKTOP\XCPC Hub.lnk"
 Delete "$SMSTARTUP\XCPC Hub.lnk"
 ClearErrors
 CreateShortcut "$SMPROGRAMS\XCPC Hub.lnk" "$INSTDIR\electron.exe" "" "$INSTDIR\resources\icon.ico" 0
-WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub" "DisplayVersion" "1.0.0"
+WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub" "DisplayVersion" "${APP_VERSION}"
 WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub" "DisplayIcon" "$INSTDIR\resources\icon.ico,0"
 WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub" "InstallLocation" "$INSTDIR"
 WriteUninstaller "$INSTDIR\Uninstall.exe"

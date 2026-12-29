@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 const names =
-  "contestReminder contestFeed contestFeedRefresh contestLink openFloat closeFloat floatHeight pickerSettings dataLocation migrateData preferences option draft quit logs openLogs clearLogs problem snapshot sync cancel unbind resolve history records choose tree read save manage exportZip picker parameters draw member remove undo clear python migrate".split(
+  "updateCheck updateStatus updateDownload updateCancel updateDiscard updateOpenRelease updateInstall contestReminder contestFeed contestFeedRefresh contestLink openFloat closeFloat floatHeight pickerSettings dataLocation migrateData preferences option draft quit logs openLogs clearLogs problem snapshot sync cancel unbind resolve history records choose tree read save manage exportZip picker parameters draw member remove undo clear python migrate".split(
     " ",
   );
 const bridge = Object.fromEntries(

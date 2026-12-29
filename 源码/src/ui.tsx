@@ -132,6 +132,7 @@ function App() {
         go("plugins", "picker");
         document.querySelector("main")?.scrollTo(0, 0);
       }
+      if (type === "showUpdate") go("about","version");
       if (type === "settings") go("settings");
       if (type === "data") refresh();
     });
@@ -294,6 +295,7 @@ function App() {
               )}
               {page === "home" && <small>{date()}</small>}
             </h1>
+            {page === "about" && tab === "version" && <VersionPanel />}
             {data.CF && (
               <>
                 {page === "home" && <Home />}
@@ -301,14 +303,6 @@ function App() {
                 {page === "records" && <Records />}
                 {page === "contests" && <Contests />}
                 {page === "feed" && <RecentContests />}
-                {page === "about" && tab === "version" && (
-                  <section className="versionCard">
-                    <img src="assets/icon.png" alt="" width="64" height="64"/>
-                    <div><h2>XCPC Hub <span className="softTag">v{__APP_VERSION__}</span></h2>
-                    <p>算法竞赛训练、赛程追踪与本地模板管理</p>
-                    <small>算竞数据统计软件 · 数据来自 Codeforces、AtCoder、AtCoder Problems 与牛客竞赛</small></div>
-                  </section>
-                )}
                 {(page === "settings" ||
                   (page === "about" && tab === "credits")) && (
                   <Options tab={tab} />
@@ -2819,4 +2813,52 @@ function FloatPicker() {
       )}
     </div>
   );
+}
+import { ReleaseNotes } from "./release-notes";
+function VersionPanel(){
+ const {config,option}=useHub();
+ const [saving,setSaving]=state(false);
+ const [saveError,setSaveError]=state("");
+ async function changeStartup(value:boolean){
+   setSaving(true);
+   setSaveError("");
+   try { await option("updateOnStart",value); }
+   catch { setSaveError("保存失败，请重试"); }
+   finally { setSaving(false); }
+ }
+ const [s,set]=state<any>({stage:"idle"});
+ effect(()=>{
+ const off=hub.subscribe((key,value)=>{if(key==="updater")set(value)});
+ hub.updateStatus().then(set);
+ return off
+ },[]);
+ const busy=["downloading","checking","verifying","installing","ready"].includes(s.stage);
+ const mb=(n:number)=>(n/1048576).toFixed(1);
+ const labels={idle:"尚未检查",checking:"正在查询 GitHub…",latest:"已是最新版本",older:"该渠道版本较低，不会自动降级",empty:"暂无预览版",available:"发现新版本",downloading:"正在下载",verifying:"正在校验 SHA-256…",ready:"下载完成，SHA-256 校验通过",cancelled:"下载已取消",failed:"操作失败",installing:"准备退出并安装…"};
+ return <>
+ <section className="versionCard"><img src="assets/icon.png" alt="" width="64" height="64"/><div><h2>XCPC Hub <span className="softTag">v{__APP_VERSION__}</span> <span className="softTag">{__APP_VERSION__.includes("-")?"预览版":"正式版"}</span></h2><p>算法竞赛训练、赛程追踪与本地模板管理</p></div></section>
+ <section className="hubUpdate">
+ <h2>软件更新</h2>
+ {__APP_VERSION__.includes("-")?<small>当前为预览版，请手动检查更新。</small>:<>
+ <label className="updatePreference">
+ <span><strong>启动时检查正式版更新</strong><small>仅检测正式版。关闭后，仍会在连续运行每满 24 小时时检查一次。</small></span>
+ <input type="checkbox" role="switch" aria-label="启动时检查正式版更新" checked={config.updateOnStart !== false} disabled={saving} onChange={e=>changeStartup(e.target.checked)}/>
+ </label>
+ {saveError&&<small role="alert">{saveError}</small>}
+ </>}
+ <div><button disabled={busy} onClick={()=>hub.updateCheck("stable")}>检查正式版更新</button>
+ <button disabled={busy} onClick={()=>hub.updateCheck("beta")}>检查预览版</button>
+ <button onClick={()=>hub.updateOpenRelease(s.id)}>打开发布页 ↗</button></div>
+ <article aria-live="polite">
+ <strong>{s.channel?(s.channel==="beta"?"预览版 · ":"正式版 · "):""}{labels[s.stage]} {s.version&&" v"+s.version}</strong>
+ {s.time&&<small>上次检查 {new Date(s.time).toLocaleString()}</small>}
+ {s.message&&<p>{s.message}</p>}
+ {s.notes&&<details key={s.time} open={s.channel==="stable"}><summary>更新说明 {s.date&&new Date(s.date).toLocaleDateString()}</summary><ReleaseNotes source={s.notes}/></details>}
+ {s.stage==="downloading"&&s.total>0&&<><progress value={s.size} max={s.total}/><small>{Math.floor(s.size*100/s.total)}%　{mb(s.size)} / {mb(s.total)} MB　{mb(s.speed)} MB/s</small></>}
+ <div>
+ {s.id&&["available","failed","cancelled"].includes(s.stage)&&<button className="primary" onClick={()=>hub.updateDownload(s.id)}>{s.stage==="available"?"下载更新":"重新下载"}</button>}
+ {["downloading","verifying"].includes(s.stage)&&<button onClick={()=>hub.updateCancel()}>取消下载</button>}
+ {s.stage==="ready"&&<><button className="primary" onClick={()=>hub.updateInstall()}>立即安装</button><button onClick={()=>hub.updateDiscard()}>删除下载</button><small>可在本次运行期间稍后安装。退出时清理下载。</small></>}
+ </div></article>
+ </section></>
 }

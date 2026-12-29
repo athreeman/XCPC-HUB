@@ -19,6 +19,7 @@ async function main() {
   await rcedit(path.resolve("runtime/app/electron.exe"), {
     icon: path.resolve("assets/icon.ico"),
   });
+  require("./release.cjs").helpers();
   fs.mkdirSync(root, { recursive: true });
   fs.unlinkSync("runtime/app/resources/default_app.asar");
   // Only ship the files emitted by build.cjs, even after a local development build.
@@ -42,14 +43,6 @@ async function main() {
   for (const file of ["worker.py", "algorithm.py"]) {
     fs.copyFileSync(path.join("picker", file), path.join("runtime/app/resources/picker", file));
   }
-  exec(
-    "runtime/app/resources/python/python.exe",
-    ["-I", "-B", "-u", "runtime/app/resources/picker/worker.py"],
-    {
-      input: '{"v":1,"task_id":"pack","type":"probe"}\n',
-      stdio: ["pipe", "inherit", "inherit"],
-    },
-  );
   let notices = ["LICENSE", "THIRD_PARTY.md"]
     .map((name) => fs.readFileSync(path.join(__dirname, "..", name), "utf8"))
     .join("\n\n");
@@ -60,6 +53,8 @@ async function main() {
     "lucide-react",
     "adm-zip",
     "highlight.js",
+    "marked",
+    "dompurify",
   ]) {
     const folder = path.resolve("node_modules", dep);
     notices +=
@@ -113,7 +108,7 @@ async function main() {
     `installation manifest: ${manifestFiles.length} files, ${manifestDirs.length} directories`,
   );
   fs.mkdirSync("release", { recursive: true });
-  exec("runtime/nsis/makensis.exe", ["/INPUTCHARSET", "UTF8", "setup.nsi"], {
+  exec("runtime/nsis/makensis.exe", ["/V2","/INPUTCHARSET", "UTF8", "/DAPP_VERSION="+version, "setup.nsi"], {
     stdio: "inherit",
   });
 }

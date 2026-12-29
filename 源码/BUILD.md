@@ -21,23 +21,13 @@ npm.cmd test
 - `npm.cmd run dist:win` 使用 React 生产模式构建界面并生成安装包，输出到当前目录下的 `release\`。
 - `.\clean.ps1` 在 `runtime\` 下创建独立工程副本，从安装依赖开始执行检查、测试和打包，然后将安装包复制回当前目录下的 `release\`。它会保留构建副本。
 
-独立卸载工具需单独编译。以下命令将两个程序和校验文件整理到项目根目录的 `release\`，会替换同名文件。
+## 生成发行附件
 
-```powershell
-.\runtime\nsis\makensis.exe /INPUTCHARSET UTF8 uninstall-tool.nsi
-if ($LASTEXITCODE) { throw 'NSIS failed' }
-$version = (Get-Content package.json -Raw | ConvertFrom-Json).version
-$installer = "XCPC-Hub-$version-x64.exe"
-$tool = 'XCPC Hub 一键卸载.exe'
-New-Item -ItemType Directory -Path ..\release -Force | Out-Null
-Copy-Item -LiteralPath "release\$installer" -Destination ..\release -Force
-Move-Item -LiteralPath "..\$tool" -Destination ..\release -Force
-$lines = foreach ($name in $installer, $tool) {
-    $hash = Get-FileHash -LiteralPath "..\release\$name" -Algorithm SHA256 -ErrorAction Stop
-    $hash.Hash.ToLowerInvariant() + '  ' + $name
-}
-[IO.File]::WriteAllLines((Join-Path $PWD '..\release\SHA256SUMS.txt'), $lines, [Text.UTF8Encoding]::new($false))
-```
+需要 Windows x64 的 .NET Framework 4.8 和 Framework64 下的 csc.exe。使用 package.json 的 version 字段并同步 package-lock.json 顶层和根项目版本。允许 X.Y.Z、X.Y.Z-beta.N、X.Y.Z-rc.N，各数字段最多九位，无多余前导零。
+
+在源码目录运行 npm.cmd run release。命令编译生产应用、版本比较工具和两个发行程序，并在上一级 release 目录生成两个 EXE 与 SHA256SUMS.txt。同名附件会被替换。检查与测试需独立执行。单独构建卸载工具可使用 npm.cmd run dist:uninstaller。重新生成附件后需同步更新哈希。
+
+GitHub 标签使用 v 加版本号，Beta 与 RC 勾选预发布。上传完整安装包、独立卸载工具及校验清单，保留原文件名。发布说明采用 UPDATELOG.md 中对应版本段落。
 
 ## 源码导航
 

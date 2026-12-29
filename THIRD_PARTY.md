@@ -2,6 +2,10 @@
 
 XCPC Hub 自有代码采用 [MIT 许可证](LICENSE)。下列第三方代码和组件沿用各自的许可。引用数据服务不代表相关平台参与开发、赞助或认可本项目。
 
+## 更新说明
+
+应用使用 [Marked](https://github.com/markedjs/marked) 解析 Markdown，使用 [DOMPurify](https://github.com/cure53/DOMPurify) 过滤 HTML。许可文本随安装包收录于 resources/NOTICES.txt。
+
 ## 抽题代码
 
 XCPC Hub 的 Codeforces 抽题功能改编自 [s7win99/cf-random-picker](https://github.com/s7win99/cf-random-picker) 的 `main.py`。

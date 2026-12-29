@@ -1,9 +1,12 @@
 Unicode true
+!ifndef APP_VERSION
+!error "Missing APP_VERSION"
+!endif
 RequestExecutionLevel user
 Name "XCPC Hub 一键卸载"
 Caption "XCPC Hub 一键卸载"
 Icon "assets\icon.ico"
-OutFile "..\XCPC Hub 一键卸载.exe"
+OutFile "release\XCPC-Hub-Uninstaller-${APP_VERSION}-x64.exe"
 LoadLanguageFile "${NSISDIR}\Contrib\Language files\SimpChinese.nlf"
 !include "FileFunc.nsh"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\XCPCHub"
