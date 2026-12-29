@@ -1,0 +1,122 @@
+# XCPC Hub 第三方组件与数据来源
+
+XCPC Hub 自有代码采用 [MIT 许可证](LICENSE)。下列第三方代码和组件沿用各自的许可。引用数据服务不代表相关平台参与开发、赞助或认可本项目。
+
+## 抽题代码
+
+XCPC Hub 的 Codeforces 抽题功能改编自 [s7win99/cf-random-picker](https://github.com/s7win99/cf-random-picker) 的 `main.py`。
+
+- `源码/picker/algorithm.py` 改编了题目标识函数 `problem_key` 和难度、标签匹配函数 `match_problem`。
+- `源码/picker/worker.py` 参考 `get_all_problems` 和 `pick_unsolved_problems` 实现题型与评分筛选、已通过题目排除及无放回抽样。XCPC Hub 主进程负责网络请求和结果复核。
+
+Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https://github.com/s7win99/cf-random-picker/issues/1) 获得作者授权。[上游 MIT 许可记录](https://github.com/s7win99/cf-random-picker/commit/86662758de267418491fb08ad4d74e002b62d30c)，许可全文见附录二。
+
+## 参考项目
+
+以下项目仅用于了解功能设计、公开接口和字段含义，未复制其源代码。表中许可信息按参考时的记录列出。
+
+| 项目 | 链接 | 许可 | 使用情况 |
+|---|---|---|---|
+| zhongyuwei/cp-competitions | https://github.com/zhongyuwei/cp-competitions | 无 LICENSE | 仅思路参考，未复制代码 |
+| ZF3373/icpc-workbench | https://github.com/ZF3373/icpc-workbench | GPL-3.0-only | 仅参考接口路径与字段名称，相关适配代码为独立重写，未复制源代码 |
+| Dddddduo/acm-grade2（上游 Bhu-Acm/acm-grade2） | https://github.com/Dddddduo/acm-grade2 （上游 https://github.com/Bhu-Acm/acm-grade2） | 均无 LICENSE | 仅参考接口参数与字段名称，未复制源代码 |
+| Gerchart-GXT/acm-training-monitor | https://github.com/Gerchart-GXT/acm-training-monitor | 无 LICENSE | 仅参考牛客 calendar 接口与抓取组织思路，未复制源代码 |
+
+## 数据服务与官方接口
+
+| 来源 | 链接 | 性质 / 许可 | 使用方式 |
+|---|---|---|---|
+| Codeforces 官方 API | https://codeforces.com/apiHelp | 官方公开 API | 读取公开的题目、比赛、提交与评分数据；遵守 API 使用规则与请求限速。与 Codeforces 无关联，未获其赞助或认可 |
+| AtCoder 官网 | https://atcoder.jp | 官方公开页面 | 读取公开用户资料、比赛列表与比赛页面信息。与 AtCoder 无关联，未获其赞助或认可 |
+| Kenkoooo AtCoder Problems | https://github.com/kenkoooo/AtCoderProblems | MIT License（Copyright (c) 2019 kenkoooo） | 仅调用公开 API（`atcoder-api/v3/user/submissions`、`resources/contests.json`、`contest-problem.json`），未复制其源代码；按其 API 文档要求，请求间隔大于 1 秒。许可全文见本文附录 |
+| 牛客网 | https://ac.nowcoder.com | 站内公开页面 / 接口 | 读取公开的评分、比赛与提交信息（包括 `rating-basic`、`contest-joined-history`、`status-list`、`vip-index`、`calendar` 等）；不收集密码、提交代码或登录令牌。与牛客网无关联，未获其赞助或认可。牛客适配为独立实现，未复制第三方开源项目源码 |
+
+## 第三方依赖与组件
+
+### 运行时与打包内容
+
+以下版本对应 v1.0.0，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
+
+| 组件 | 版本 | 许可 | 说明 |
+|---|---|---|---|
+| Electron | 41.0.0 | MIT License | 运行时外壳，自带 Chromium、Node.js 与 SQLite；许可文件位于安装根目录 LICENSE 与 LICENSES.chromium.html |
+| SQLite | 随 Electron 内置 | 公共领域 | 本地数据存储 |
+| Python | 3.12.10 | PSF License | 嵌入式运行时，许可保存在 `resources/python/LICENSE.txt` |
+| requests | 2.32.5 | Apache-2.0 | Python 依赖 |
+| urllib3 | 2.6.3 | MIT | Python 依赖 |
+| certifi | 2025.11.12 | MPL-2.0 | Python 依赖 |
+| charset-normalizer | 3.4.4 | MIT | Python 依赖 |
+| idna | 3.11 | BSD-3-Clause | Python 依赖 |
+| React | 19.2.4 | MIT | 界面框架 |
+| React DOM | 19.2.4 | MIT | 界面渲染 |
+| scheduler | 0.27.0 | MIT | React 任务调度 |
+| lucide-react | 0.563.0 | ISC，部分图标源自 Feather（MIT） | 界面图标 |
+| highlight.js | 11.11.1 | BSD-3-Clause | 代码高亮 |
+| adm-zip | 0.5.16 | MIT | ZIP 读写 |
+
+Python 依赖的许可文件见相应 dist-info；项目许可、本说明和打包的 JavaScript 依赖许可文本随安装版 `resources/NOTICES.txt` 分发。
+
+### 构建工具
+
+| 组件 | 版本 | 许可 | 用途 |
+|---|---|---|---|
+| esbuild | 0.27.3 | MIT | 打包前端与主进程代码 |
+| TypeScript | 5.9.3 | Apache-2.0 | 类型检查与转译 |
+| Prettier | 3.6.2 | MIT | 代码格式化 |
+| rcedit | 5.0.2 | MIT | 打包时写入应用图标资源 |
+
+构建脚本使用 7zip-bin 解压构建资源，并使用 NSIS 生成 Windows 安装程序和独立卸载工具。
+
+Pillow 仅在可选的图标重生成步骤中使用，不是运行、正常构建或安装依赖，也不随安装包分发。应用图标素材来自用户提供的 `XCPC-Hub-Logo.png`；`src/tagLabels.json` 为本项目自行整理的界面文案。
+
+## 附录一：Kenkoooo AtCoder Problems 的 MIT 许可全文
+
+```text
+MIT License
+
+Copyright (c) 2019 kenkoooo
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 附录二：s7win99/cf-random-picker 的 MIT 许可全文
+
+```text
+MIT License
+
+Copyright (c) 2026 s7win99
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
