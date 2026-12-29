@@ -39,7 +39,7 @@ Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https:
 
 ### 运行时与打包内容
 
-以下版本对应 v1.3.0，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
+以下版本对应 v1.3.1，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
 
 | 组件 | 版本 | 许可 | 说明 |
 |---|---|---|---|

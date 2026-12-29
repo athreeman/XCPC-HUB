@@ -123,7 +123,7 @@ test("分页与聚合、待判、时区跨日", () => {
   for (let n = 0; n < 50; n++) m.records("ALL", false, "", 50, n + 1);
   console.log("5000 rows, 50 pages ms", performance.now() - now);
 });
-test("单边离线、重试成功、独立任务与历史上限", async () => {
+test("单边离线、重试成功、独立任务与旧版历史跨度设置兼容", async () => {
   const db = new Map(),
     s = {
       config: { span: 30 },
@@ -157,8 +157,11 @@ test("单边离线、重试成功、独立任务与历史上限", async () => {
   a.equal(m.snapshot().CF.success, old);
   a.equal(m.snapshot().AT.status, "已更新");
   const before = calls;
-  a.throws(() => m.history("AT", "2026-01-01", "2026-01-31"));
+  a.throws(() => m.history("AT", "2026-01-31", "2026-01-01"));
   a.equal(calls, before);
+  await m.history("AT", "2025-12-01", "2026-01-31");
+  a.ok(calls > before);
+  a.equal(m.snapshot().AT.history, true);
   a.match(m.snapshot().CF.status, /offline/);
   a.equal(m.snapshot().CF.solved, 1);
 });

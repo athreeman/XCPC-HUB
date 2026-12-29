@@ -1,3 +1,4 @@
+const { updateRequest } = require("./update-request.cjs");
 const fs = require("node:fs"),
   path = require("node:path"),
   crypto = require("node:crypto"),
@@ -7,16 +8,9 @@ const repo = "https://github.com/athreeman/XCPC-HUB/releases";
 const api = "https://api.github.com/repos/athreeman/XCPC-HUB/releases";
 async function request(url, signal, asset = false) {
   for (let i = 0; i < 5; i++) {
-    const r = await fetch(url, {
-      signal,
-      redirect: "manual",
-      headers: {
-        "User-Agent": "XCPC-Hub/" + __APP_VERSION__,
-        "Accept-Encoding": "identity",
-      },
-    });
+    const r = await updateRequest(url, signal);
     if (r.status === 200) return r;
-    await r.body?.cancel();
+    r.body?.destroy();
     if (
       asset &&
       [301, 302, 303, 307, 308].includes(r.status) &&
@@ -111,7 +105,7 @@ async function download(r, signal, progress) {
     if (r.fromPage) {
       a.size = Number(res.headers.get("content-length"));
       if (!Number.isSafeInteger(a.size) || a.size < 1 || a.size > 1024 ** 3) {
-        await res.body.cancel();
+        res.body.destroy();
         throw Error("无法确认安装包大小，请打开发布页");
       }
     }

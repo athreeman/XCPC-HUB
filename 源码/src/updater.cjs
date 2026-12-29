@@ -1,3 +1,4 @@
+const { updateRequest } = require("./update-request.cjs");
 const { app, dialog, shell } = require("electron"),
   crypto = require("node:crypto"),
   fs = require("node:fs");
@@ -24,8 +25,8 @@ async function lookup(beta, signal) {
   } catch(error) {
     if(beta || signal.aborted) throw error;
     // GitHub's public latest release redirect is independent of REST quota.
-    const response=await fetch(repo+"/latest",{redirect:"manual",signal});
-    await response.body?.cancel();
+    const response=await updateRequest(repo+"/latest",signal);
+    response.body?.destroy();
     const url=new URL(response.headers.get("location")||"",repo+"/latest");
     const tag=url.pathname.split("/").pop();
     const version=tag.replace(/^v/,"");
@@ -73,15 +74,16 @@ function create({ win, emit, show, blocked, quit, log, startupEnabled }) {
     if (!closed) emit("updater", status);
   };
   const fail = (e) => {
+    const network = e.message?.match(/net::(ERR_[A-Z0-9_]+)/)?.[1];
     const message =
       e.code === "ENOSPC"
         ? "磁盘空间不足"
         : e.name === "TimeoutError"
           ? "请求超时"
-          : e.message === "fetch failed"
-            ? "无法连接 GitHub，请检查网络"
+          : network || e.message === "fetch failed"
+            ? "无法连接 GitHub，请检查网络和系统代理后重试"
             : e.message;
-    log.add("update failed: " + e.name);
+    log.add("update failed: " + (network || e.name));
     set("failed", { message });
   };
   function run(fn) {
