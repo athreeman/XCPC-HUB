@@ -168,7 +168,7 @@ function create({ win, emit, blocked, quit, log, startupEnabled }) {
     if (!ready || task || handed || closed) return;
     if (blocked())
       return set("ready", { message: "请先保存模板草稿并等待当前操作结束" });
-    if (!app.isPackaged)
+    if (!require("./update-install.cjs").canInstall(app, process, __PRODUCTION_BUILD__))
       return set("ready", { message: "开发环境不启动安装程序" });
     if (
       dialog.showMessageBoxSync(win, {

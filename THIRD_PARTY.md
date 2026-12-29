@@ -1,7 +1,4 @@
 <h1 align="center">XCPC Hub 第三方组件与数据来源</h1>
-<p align="center"><sub><a href="#zh">简体中文</a>　·　<a href="#en">English</a></sub></p>
-
-<a name="zh"></a>
 
 XCPC Hub 自有代码采用 [MIT 许可证](LICENSE)。下列第三方代码和组件沿用各自的许可。引用数据服务不代表相关平台参与开发、赞助或认可本项目。
 
@@ -48,7 +45,7 @@ Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https:
 
 ### 运行时与打包内容
 
-以下版本对应 v1.3.2，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
+以下版本对应 v1.3.3，依赖清单见 `源码/package-lock.json` 和 `源码/requirements.txt`。
 
 | 组件 | 版本 | 许可 | 说明 |
 |---|---|---|---|
@@ -84,98 +81,9 @@ Python 依赖的许可文件见相应 dist-info；项目许可、本说明和打
 
 Pillow 仅在可选的图标重生成步骤中使用，不是运行、正常构建或安装依赖，也不随安装包分发。应用图标素材来自用户提供的 `XCPC-Hub-Logo.png`；`src/tagLabels.json` 为本项目自行整理的界面文案。
 
----
-
-<a name="en"></a>
-
-XCPC Hub’s original code is distributed under the [MIT License](LICENSE). Third-party code and components retain their own licenses. Listing a data service does not imply that its operator contributed to, sponsored or endorsed XCPC Hub.
-
-## Rendering release notes
-
-[Marked](https://github.com/markedjs/marked) parses Markdown and [DOMPurify](https://github.com/cure53/DOMPurify) sanitizes the resulting HTML. The installer includes both license texts in `resources/NOTICES.txt`.
-
-## Problem picker
-
-The Codeforces picker adapts parts of `main.py` from [s7win99/cf-random-picker](https://github.com/s7win99/cf-random-picker).
-
-- `源码/picker/algorithm.py` adapts `problem_key` for problem identification and `match_problem` for difficulty and tag matching.
-- `源码/picker/worker.py` draws on `get_all_problems` and `pick_unsolved_problems` to filter by type and rating, exclude solved problems and sample without replacement. XCPC Hub’s main process handles network requests and validates the results.
-
-Copyright (c) 2026 s7win99. The maintainer received permission from the author on December 29, 2026 in [issue #1](https://github.com/s7win99/cf-random-picker/issues/1). See the [upstream MIT license commit](https://github.com/s7win99/cf-random-picker/commit/86662758de267418491fb08ad4d74e002b62d30c) and the full license in [Appendix B](#license-b).
-
-## Reference projects
-
-These projects informed feature design and the interpretation of public endpoints and fields. XCPC Hub copied no source code from them. License information reflects the records available when the projects were consulted.
-
-| Project | License on record | Scope of reference |
-| --- | --- | --- |
-| [zhongyuwei/cp-competitions](https://github.com/zhongyuwei/cp-competitions) | No LICENSE file | Feature ideas only |
-| [ZF3373/icpc-workbench](https://github.com/ZF3373/icpc-workbench) | GPL-3.0-only | Endpoint paths and field names. XCPC Hub implements the adapter independently. |
-| [Dddddduo/acm-grade2](https://github.com/Dddddduo/acm-grade2) and [upstream Bhu-Acm/acm-grade2](https://github.com/Bhu-Acm/acm-grade2) | Neither had a LICENSE file | API parameters and field names |
-| [Gerchart-GXT/acm-training-monitor](https://github.com/Gerchart-GXT/acm-training-monitor) | No LICENSE file | Nowcoder calendar endpoint and organization of data retrieval |
-
-## Data services and public interfaces
-
-| Source | Interface or license | Use |
-| --- | --- | --- |
-| [Codeforces](https://codeforces.com/apiHelp) | Official public API | Public problems, contests, submissions and ratings. Requests follow the API rules and rate limits. |
-| [AtCoder](https://atcoder.jp) | Official public pages | Public profiles, contest listings and contest pages |
-| [Kenkoooo AtCoder Problems](https://github.com/kenkoooo/AtCoderProblems) | MIT License, Copyright (c) 2019 kenkoooo | Only the public endpoints `atcoder-api/v3/user/submissions`, `resources/contests.json` and `contest-problem.json` are used. No source code was copied. Requests are spaced more than one second apart in line with the API documentation. See [Appendix A](#license-a). |
-| [Nowcoder](https://ac.nowcoder.com) | Public pages and endpoints | Public ratings, contests and submissions via `rating-basic`, `contest-joined-history`, `status-list`, `vip-index` and `calendar`, among others. The independently implemented adapter collects no passwords, submitted source code or login tokens. No code was copied from third-party open-source projects. |
-
-XCPC Hub is independent of Codeforces, AtCoder and Nowcoder. None of these platforms sponsors or endorses the project.
-
-### GitHub update services
-
-The app queries the [GitHub Releases API](https://api.github.com/repos/athreeman/XCPC-HUB/releases) for public versions and release notes. When API access is limited, stable checks try the [latest stable release page](https://github.com/athreeman/XCPC-HUB/releases/latest) and preview checks try the [public release list](https://github.com/athreeman/XCPC-HUB/releases). After you confirm a download, the app retrieves the checksum manifest and installer from GitHub and its asset delivery services.
-
-Update requests include the app version and exclude contest accounts, training records and templates. The app generates stable update reminders locally.
-
-## Dependencies and components
-
-### Runtime and bundled components
-
-The versions below apply to XCPC Hub v1.3.2. See `源码/package-lock.json` and `源码/requirements.txt` for dependency details.
-
-| Component | Version | License | Purpose |
-| --- | --- | --- | --- |
-| Electron | 41.0.0 | MIT License | Includes Chromium, Node.js and SQLite. See `LICENSE` and `LICENSES.chromium.html` in the installation directory. |
-| SQLite | Bundled with Electron | Public domain | Local storage |
-| Python | 3.12.10 | PSF License | Embedded runtime. See `resources/python/LICENSE.txt`. |
-| requests | 2.32.5 | Apache-2.0 | Python dependency |
-| urllib3 | 2.6.3 | MIT | Python dependency |
-| certifi | 2025.11.12 | MPL-2.0 | Python dependency |
-| charset-normalizer | 3.4.4 | MIT | Python dependency |
-| idna | 3.11 | BSD-3-Clause | Python dependency |
-| React | 19.2.4 | MIT | UI framework |
-| React DOM | 19.2.4 | MIT | UI rendering |
-| scheduler | 0.27.0 | MIT | React task scheduling |
-| lucide-react | 0.563.0 | ISC, with some icons from Feather (MIT) | Interface icons |
-| highlight.js | 11.11.1 | BSD-3-Clause | Syntax highlighting |
-| adm-zip | 0.5.16 | MIT | ZIP archive handling |
-| Marked | 15.0.12 | MIT | Markdown parsing for release notes |
-| DOMPurify | 3.5.2 | MPL-2.0 or Apache-2.0 | HTML sanitization for release notes |
-
-Python dependency licenses are in the respective `dist-info` directories. The installed application includes the project license, third-party notices and bundled JavaScript license texts in `resources/NOTICES.txt`.
-
-### Build tools
-
-| Component | Version | License | Purpose |
-| --- | --- | --- | --- |
-| esbuild | 0.27.3 | MIT | Bundles the UI and main process |
-| TypeScript | 5.9.3 | Apache-2.0 | Type checking and transpilation |
-| Prettier | 3.6.2 | MIT | Code formatting |
-| rcedit | 5.0.2 | MIT | Sets the application icon during packaging |
-
-The build scripts use 7zip-bin to extract build resources and NSIS to create the Windows installer and standalone uninstaller.
-
-Pillow is used only for optional icon regeneration. Running, building and installing the app normally do not require Pillow, and the installer does not bundle it. The application icons use the supplied `XCPC-Hub-Logo.png` artwork. The project maintains the interface labels in `src/tagLabels.json`.
-
----
-
 <a name="license-a"></a>
 
-## 附录 A · Appendix A — Kenkoooo AtCoder Problems (MIT)
+## 附录 A　Kenkoooo AtCoder Problems (MIT)
 
 ```text
 MIT License
@@ -203,7 +111,7 @@ SOFTWARE.
 
 <a name="license-b"></a>
 
-## 附录 B · Appendix B — s7win99/cf-random-picker (MIT)
+## 附录 B　s7win99/cf-random-picker (MIT)
 
 ```text
 MIT License

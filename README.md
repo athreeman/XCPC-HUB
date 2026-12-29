@@ -1,11 +1,8 @@
-<h1 align="center">XCPC Hub v1.3.2</h1>
-<p align="center"><sub><a href="#zh">简体中文</a>　·　<a href="#en">English</a></sub></p>
-
-<a name="zh"></a>
+<h1 align="center">XCPC Hub v1.3.3</h1>
 
 XCPC Hub 是一款面向 Windows 的算竞数据统计软件。你可以在同一个窗口查看 Codeforces、AtCoder 和牛客竞赛的训练记录，跟踪比赛表现，也可以和队友一起挑选练习题。
 
-**本版更新**　发现更高的正式版时，主窗口顶部会显示提醒。手动检查预览版遇到 GitHub 接口限流时，应用会尝试读取公开发布列表。[了解更新方式](#zh-updates) · [更新日志](UPDATELOG.md#zh)
+**本版更新**　修复 Windows 安装版点击「立即安装」时误报开发环境的问题。[更新日志](UPDATELOG.md)
 
 ## 核心功能
 
@@ -19,21 +16,21 @@ XCPC Hub 是一款面向 Windows 的算竞数据统计软件。你可以在同�
 
 安装组件页默认勾选「安装成功后启动 XCPC Hub」。取消勾选即可在安装后保持关闭，不影响登录 Windows 后自动启动的设置。
 
-前往 [GitHub Releases](https://github.com/athreeman/XCPC-HUB/releases/latest) 下载 Windows x64 版本。下表以 v1.3.2 为例，下载时请确认文件名中的版本号与发行页一致。首次安装请选择完整安装包。v1.0.0 用户首次升级请手动下载完整安装包。
+前往 [GitHub Releases](https://github.com/athreeman/XCPC-HUB/releases/latest) 下载 Windows x64 版本。下表以 v1.3.3 为例，下载时请确认文件名中的版本号与发行页一致。首次安装请选择完整安装包。v1.0.0 用户首次升级请手动下载完整安装包。
 
 | 文件 | 用途 |
 | --- | --- |
-| `XCPC-Hub-1.3.2-x64.exe` | 完整安装包，支持离线安装和升级 |
-| `XCPC-Hub-Uninstaller-1.3.2-x64.exe` | 可选独立卸载工具 |
+| `XCPC-Hub-1.3.3-x64.exe` | 完整安装包，支持离线安装和升级 |
+| `XCPC-Hub-Uninstaller-1.3.3-x64.exe` | 可选独立卸载工具 |
 | `SHA256SUMS.txt` | 上述两个程序的 SHA-256 校验值 |
 
 程序未签名。手动下载后可在下载目录运行 PowerShell 命令 `Get-FileHash -Algorithm SHA256 -Path .\XCPC-Hub-*.exe`，与同一发行页的清单逐项比对。哈希用于检查文件完整性，不能验证发布者身份。安装版本识别组件使用 Windows .NET Framework 4.8。
 
-<a name="zh-updates"></a>
-
 ## 软件更新
 
 ### 从旧版手动升级
+
+如果旧版在校验通过后提示「开发环境不启动安装程序」，请手动下载完整安装包升级到 v1.3.3。修复随新版本生效。
 
 如果 v1.2.0 或 v1.3.0 能显示新版本，却在下载时提示“无法连接 GitHub”，请用浏览器打开 [正式发布页](https://github.com/athreeman/XCPC-HUB/releases/latest)，核对版本并下载完整安装包。保存模板草稿，备份数据，从托盘退出程序，再运行安装包并选择保留数据。无需先卸载。
 
@@ -100,7 +97,7 @@ JSON 示例
 
 训练记录、抽题批次和设置保存在本机。离线时仍可查看已同步的数据和本地模板。模板文件由你选定的文件夹管理，备份应用数据时请单独备份模板。
 
-绑定账号、同步个人或团队记录、为队伍抽题时，软件会将所查询的公开账号标识发送给相应的[数据服务](THIRD_PARTY.md#zh)。例如，查询 AtCoder 提交记录会向 AtCoder Problems 发送用户名。获取最新赛程也需要联网。
+绑定账号、同步个人或团队记录、为队伍抽题时，软件会将所查询的公开账号标识发送给相应的[数据服务](THIRD_PARTY.md)。例如，查询 AtCoder 提交记录会向 AtCoder Problems 发送用户名。获取最新赛程也需要联网。
 
 ## 程序架构
 
@@ -147,159 +144,6 @@ flowchart TD
 
 ## 项目信息
 
-[更新日志](UPDATELOG.md#zh) · [第三方组件与数据来源](THIRD_PARTY.md#zh)
+[更新日志](UPDATELOG.md) · [第三方组件与数据来源](THIRD_PARTY.md)
 
 XCPC Hub 的自有代码采用 [MIT 许可证](LICENSE)。
-
----
-
-<a name="en"></a>
-
-XCPC Hub is a Windows desktop app for competitive programming. Track your practice on Codeforces, AtCoder and Nowcoder, review contest results and pick problems that nobody on your team has solved.
-
-**New in v1.3.2** — A banner announces newer stable versions in the main window. If GitHub rate-limits the API, manual preview checks fall back to the public releases page. [How updates work](#en-updates) · [Changelog](UPDATELOG.md#en)
-
-## Features
-
-- **Teams** — Manage rosters, sync public profiles in batches and compare rating histories, submissions and contest results.
-- **Practice history** — Track daily submissions and first solves. Filter by platform or verdict and click a title to open the original problem.
-- **Contests** — Explore rating changes, browse upcoming contests and subscribe to reminders.
-- **CF Random Picker** — Filter Codeforces problems by difficulty, contest date and tags. Exclude problems solved by any participant.
-- **Code templates** — Search and edit files in a local folder with syntax highlighting, then export them as a ZIP archive.
-
-## Download and install
-
-Get the [latest Windows x64 release](https://github.com/athreeman/XCPC-HUB/releases/latest). Use the full installer for new installations and upgrades. If you are upgrading from v1.0.0, download it manually. The table lists the v1.3.2 files. For other releases, match the filenames to the version on the release page.
-
-| File | Purpose |
-| --- | --- |
-| `XCPC-Hub-1.3.2-x64.exe` | Full offline installer for new installations and upgrades |
-| `XCPC-Hub-Uninstaller-1.3.2-x64.exe` | Optional standalone uninstaller |
-| `SHA256SUMS.txt` | SHA-256 hashes for both executables |
-
-The executables are unsigned. Run `Get-FileHash -Algorithm SHA256 -Path .\XCPC-Hub-*.exe` in PowerShell from your download folder and compare each hash with the manifest from the same release. A matching hash checks file integrity but cannot authenticate the publisher.
-
-The installer uses .NET Framework 4.8 to detect installed versions. It launches XCPC Hub after installation by default. Clearing that option leaves the Windows sign-in startup setting unchanged.
-
-<a name="en-updates"></a>
-
-## Updates
-
-### Upgrading from v1.2.0 or v1.3.0
-
-If the app shows a new release but cannot connect to GitHub when downloading it, open the [release page](https://github.com/athreeman/XCPC-HUB/releases/latest) in a browser and download the full installer. Save template drafts, back up your data and quit from the system tray. Run the installer and choose to keep your data. You can upgrade without uninstalling first.
-
-### Stable update reminders
-
-By default, stable builds start checking for updates about three seconds after launch. When a newer stable version is available, a banner at the top of the main window shows both versions. Update reminders appear only in the app. They do not trigger Windows notifications.
-
-- **View update** (查看更新) opens **About → Version information** (关于 → 版本信息). Select **Download update** (下载更新) to start the download.
-- **Later** (稍后再说) dismisses the banner for that version until you quit. On the next launch, the banner can appear again if the startup check still finds the update.
-
-Disable **Check for stable updates at startup** (启动时检查正式版更新) under **About → Version information** to skip the startup check. Stable builds still check every 24 hours while running. You can also check manually at any time.
-
-### Checking for previews
-
-Select **Check for previews** (检查预览版) under **About → Version information** to find Beta and RC builds marked as prereleases. Background stable checks leave manual preview results in place. Back up your data before trying a preview.
-
-If GitHub rate-limits the API or the API is unavailable, the app tries the public release list. **No previews available** (暂无预览版) means the check completed without finding a matching release. If the check fails, retry later or select **Open release page** (打开发布页).
-
-### Downloading and installing updates
-
-Starting with v1.3.1, version checks, checksum requests and downloads use Windows system proxy settings. If only your browser extension uses a proxy, check whether Windows can reach GitHub and `release-assets.githubusercontent.com`. The app retries some temporary connection errors once. **Download again** (重新下载) restarts an interrupted download from the beginning.
-
-You can monitor or cancel a download. After verification, save your drafts and select **Install now** (立即安装). The app exits and starts the installer. Choose to keep your data. Pending installers are kept only for the current session. If the GitHub API rate limit is reached, the stable update check tries the latest release page. Use **Open release page** (打开发布页) to download manually if needed.
-
-## Getting started
-
-Enter a public account identifier in account settings. No password is required. The first sync reads your submission history. Open the overview to see your results.
-
-For problem picking alone, add participants’ Codeforces handles directly in **CF Random Picker**. The picker maintains a separate roster.
-
-## Account sync
-
-Under **Settings → Sync and data** (设置 → 同步与数据), choose how personal and team accounts refresh. The first sync and manual full resync read all available history. Subsequent syncs fetch new submissions and recheck up to 1,000 previous submissions from the last 30 days by default. Adjust the limits to 30–180 days and 300–5,000 submissions, or request full history every time.
-
-Rechecking stops at the first limit reached. Earlier records stay available. Personal history queries accept custom date ranges independently of these limits. Platforms may return entire pages or contests, and gaps may trigger a full refresh.
-
-## Team practice
-
-1. **Members** (团队 → 成员管理) — Add or import profiles with at least one account each. **Update all members** includes people without a team. You can also select members, refresh one person or choose one platform. Jobs queue by account. Track progress or cancel from the top bar even after switching pages.
-2. **Teams** (团队 → 团队管理) — Create a team and add existing profiles. Members can belong to multiple teams that share cached account data. Batch updates in team management and team data apply only to the selected team. Disabling a team hides its roster until reactivation. Removing someone or deleting a team preserves global profiles. Deleting a global profile ends all memberships but retains cached platform data.
-3. **Team data** (团队 → 团队数据) — The app remembers the last team locally. Switch via **Team list** (团队列表). Compare current members’ ratings by platform. Click a legend item to toggle a curve, hover over a point for contest details or click it for individual results. Drag the date handles to adjust the range by day. Select **Reset range** (重置范围) for all dates. The rating bands on the left can be collapsed. AtCoder Algorithm and Heuristic ratings appear separately.
-4. **Recent contests** (最近比赛) — View the latest 10 entries for selected members or platforms, regardless of the history date filter. Click a contest for details.
-5. **Team contests** (团队比赛) — Filter by member, platform, the last 7, 30 or 90 days, all time or custom dates. Open a contest to see ranks, rating changes and identifiable in-contest submissions.
-6. **Submission history** (刷题流水) — Browse 50 submissions per page, newest first. Filter by member, platform, date and verdict. Click a problem to open it. Each attempt appears separately. First solves use the entire synced history.
-
-### Import examples
-
-CSV uses UTF-8 and the following fixed column order.
-
-~~~csv
-name,CF,AT,NC
-Member A,example_cf,example_at,
-Member B,,,123456
-~~~
-
-The equivalent JSON file contains an array of profiles.
-
-~~~json
-[{"name":"Member A","CF":"example_cf","AT":"example_at"},{"name":"Member B","NC":"123456"}]
-~~~
-
-Team profiles and caches stay on this computer, separate from personal accounts and picker participants. Team views read local data only. Failed or incomplete syncs preserve the last successful results. A dash means data is unavailable. A missing contest does not establish that someone skipped it.
-
-## Data and privacy
-
-Update checks send the app version to GitHub without contest accounts, training records or templates. Downloads use GitHub and its asset delivery services.
-
-Training records, picker batches and preferences stay local. Synced records and templates remain available offline. Back up your template folder separately from the app data.
-
-Linking accounts, syncing profiles and picking problems send public identifiers to the relevant [data services](THIRD_PARTY.md#en). For example, AtCoder Problems receives the username when retrieving submissions. Refreshing the contest calendar also requires internet access.
-
-## Architecture
-
-Electron hosts the main window and the floating picker. Both use React, TypeScript and CSS. The main process handles networking and files, stores records and batches in SQLite and starts a Python worker for problem selection.
-
-~~~mermaid
-flowchart TD
-    A[Main window] <--> C[Preload bridge window.hub]
-    B[Floating picker] <--> C
-    C <-->|IPC| D[Electron main process]
-    D <-->|HTTP| E[Public APIs and pages]
-    D <-->|Read and write| F[SQLite and settings]
-    D <-->|Read and write| G[Template folder]
-    D <-->|Standard input and output| H[Python picker]
-~~~
-
-The preload bridge exposes selected operations. The main process checks the calling window and limits what the floating picker can do. Both windows share a batch, so removing or restoring a problem updates both views.
-
-### Data flows
-
-- **Practice records** — Platform adapters page through submissions and normalize fields. The sync service merges records by submission ID and recalculates solved counts and daily statistics. If it detects gaps, it retains the previous complete snapshot for review. The main process notifies the UI after saving new records.
-- **Team accounts** — The main process deduplicates jobs by platform and account and reuses the personal sync logic. Team profiles, snapshots and summaries have separate SQLite keys. A single transaction saves each complete snapshot and summary. Switching teams and filtering submissions read the cache.
-- **Problem selection** — The main process prepares problems, contest dates and participants’ solved sets. Python filters candidates and samples without replacement. The main process validates and saves the batch. The worker has no direct platform or database access.
-
-## Source guide
-
-Browse the [source directory](源码/) or start with the files below.
-
-| Task | Entry points |
-| --- | --- |
-| UI, charts and themes | [ui.tsx](源码/src/ui.tsx) · [ui.css](源码/src/ui.css) |
-| Teams, member sync and submission history | [team.cjs](源码/src/team.cjs) · [teams.tsx](源码/src/teams.tsx) · [teams.css](源码/src/teams.css) |
-| Updates and release packaging | [update-request.cjs](源码/src/update-request.cjs) · [update-download.cjs](源码/src/update-download.cjs) · [updater.cjs](源码/src/updater.cjs) · [release.cjs](源码/release.cjs) |
-| Windows, system tray and IPC | [main.cjs](源码/src/main.cjs) · [preload.cjs](源码/src/preload.cjs) |
-| Account sync, statistics and history | [core.cjs](源码/src/core.cjs) · [api.cjs](源码/src/api.cjs) · [nowcoder.cjs](源码/src/nowcoder.cjs) |
-| Contest results, calendar and reminders | [contests.cjs](源码/src/contests.cjs) · [contest-feed.cjs](源码/src/contest-feed.cjs) · [reminders.cjs](源码/src/reminders.cjs) |
-| Problem filters and sampling | [picker.cjs](源码/src/picker.cjs) · [worker.py](源码/picker/worker.py) · [algorithm.py](源码/picker/algorithm.py) |
-| Template editor and ZIP export | [repo.cjs](源码/src/repo.cjs) |
-| Local storage and migration | [store.cjs](源码/src/store.cjs) · [location.cjs](源码/src/location.cjs) |
-
-esbuild bundles the main process, preload script and UI. NSIS builds the Windows installer. See the [build guide](源码/BUILD.md) for setup, tests and packaging. The [automated tests](源码/tests/) use [synthetic fixtures](源码/fixtures/) to exercise syncing, problem selection and file operations.
-
-## Project information
-
-[Changelog](UPDATELOG.md#en) · [Third-party software and data sources](THIRD_PARTY.md#en)
-
-XCPC Hub’s original code is available under the [MIT License](LICENSE).

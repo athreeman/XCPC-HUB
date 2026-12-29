@@ -7,6 +7,7 @@ for (const name of ["main", "preload", "ui"]) {
     entryPoints: ["src/" + name + (ui ? ".tsx" : ".cjs")],
     bundle: true,
     define: {
+      __PRODUCTION_BUILD__: JSON.stringify(process.argv.includes("--production")),
       __APP_VERSION__: JSON.stringify(require("./package.json").version),
       ...(ui && process.argv.includes("--production")
         ? { "process.env.NODE_ENV": '"production"' }
