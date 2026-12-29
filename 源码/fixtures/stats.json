@@ -1,0 +1,107 @@
+{
+  "offline_only": true,
+  "tz": "UTC",
+  "platform": "CF",
+  "handle": "testA",
+  "rows": [
+    {
+      "id": 1,
+      "problem": "90001/A",
+      "at": "2026-12-26T12:00:00Z",
+      "verdict": "WA"
+    },
+    {
+      "id": 2,
+      "problem": "90001/A",
+      "at": "2026-12-26T13:00:00Z",
+      "verdict": "AC"
+    },
+    {
+      "id": 3,
+      "problem": "90001/A",
+      "at": "2026-12-27T01:00:00Z",
+      "verdict": "AC"
+    },
+    {
+      "id": 4,
+      "problem": "90001/B",
+      "at": "2026-12-27T01:00:00Z",
+      "verdict": "WA"
+    }
+  ],
+  "expected": {
+    "total": 4,
+    "attempted": 2,
+    "solved": 1,
+    "first_solve_day_A": "2026-12-26"
+  },
+  "updates": [
+    {
+      "upsert": {
+        "id": 3,
+        "problem": "90001/A",
+        "at": "2026-12-27T01:00:00Z",
+        "verdict": "AC"
+      },
+      "expected": {
+        "total": 4,
+        "attempted": 2,
+        "solved": 1,
+        "first_solve_day_A": "2026-12-26"
+      }
+    },
+    {
+      "upsert": {
+        "id": 2,
+        "problem": "90001/A",
+        "at": "2026-12-26T13:00:00Z",
+        "verdict": "WA"
+      },
+      "expected": {
+        "total": 4,
+        "attempted": 2,
+        "solved": 1,
+        "first_solve_day_A": "2026-12-27"
+      }
+    },
+    {
+      "upsert": {
+        "id": 3,
+        "problem": "90001/A",
+        "at": "2026-12-27T01:00:00Z",
+        "verdict": "WA"
+      },
+      "expected": {
+        "total": 4,
+        "attempted": 2,
+        "solved": 0,
+        "first_solve_day_A": null
+      }
+    }
+  ],
+  "retention": {
+    "size": 5001,
+    "first_id": 1,
+    "first_at": "2026-12-26T00:00:00Z",
+    "increment_seconds": 1,
+    "first_row": {
+      "problem": "90001/A",
+      "verdict": "AC"
+    },
+    "all_later_rows": {
+      "problem": "90001/B",
+      "verdict": "WA"
+    },
+    "limit": 5000,
+    "expected": {
+      "total": 5001,
+      "attempted": 2,
+      "solved": 1,
+      "retained_count": 5000,
+      "oldest_retained_id": 2,
+      "exclude_in_picker": [
+        "90001/A"
+      ]
+    }
+  }
+}

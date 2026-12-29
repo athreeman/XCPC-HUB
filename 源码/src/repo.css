@@ -1,0 +1,76 @@
+.repo {
+  display: grid;
+  grid-template-columns: minmax(188px, 25%) minmax(0, 1fr);
+  gap: 12px;
+}
+.repo section {
+  overflow: auto;
+  height: calc(100vh - 285px);
+  padding: 12px;
+  min-height: 330px;
+}
+.repo section:first-child button {
+  border: 0;
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+.repo input {
+  width: 100%;
+  margin-bottom: 9px;
+}
+.chosen {
+  background: var(--tint);
+  color: var(--accent);
+}
+.code {
+  display: flex;
+  gap: 15px;
+  overflow: auto;
+}
+.code pre {
+  flex: none;
+  margin: 0;
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  overflow: visible;
+  tab-size: 4;
+}
+.code pre:first-child {
+  user-select: none;
+  color: var(--muted);
+  padding-right: 12px;
+  border-right: 1px solid var(--line);
+  text-align: right;
+}
+.repo textarea {
+  font:
+    14px/1.65 Consolas,
+    monospace;
+  height: 85%;
+  width: 100%;
+  tab-size: 4;
+}
+.hljs-keyword,
+.hljs-type,
+.hljs-title {
+  color: var(--accent);
+}
+.hljs-string,
+.hljs-number {
+  color: var(--good);
+}
+.hljs-comment {
+  color: var(--muted);
+  font-style: italic;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #12203b55;
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}

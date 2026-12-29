@@ -1,0 +1,280 @@
+{
+  "offline_only": true,
+  "now": "2026-12-27T10:00:00Z",
+  "tz": "UTC",
+  "start_date": "2026-01-01",
+  "end_date": "2026-12-27",
+  "min": 1700,
+  "max": 1900,
+  "contest_starts": {
+    "90001": "2026-01-01T00:00:00Z",
+    "90002": "2025-12-31T23:59:59Z"
+  },
+  "problems": [
+    {
+      "contestId": 90001,
+      "index": "A",
+      "name": "A",
+      "type": "PROGRAMMING",
+      "tags": [
+        "dp"
+      ],
+      "rating": 1700
+    },
+    {
+      "contestId": 90001,
+      "index": "B",
+      "name": "B",
+      "type": "PROGRAMMING",
+      "tags": [
+        "math"
+      ],
+      "rating": 1800
+    },
+    {
+      "contestId": 90001,
+      "index": "C",
+      "name": "C",
+      "type": "PROGRAMMING",
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "rating": 1900
+    },
+    {
+      "contestId": 90001,
+      "index": "D",
+      "name": "D",
+      "type": "PROGRAMMING",
+      "tags": [
+        "math"
+      ],
+      "rating": 1800
+    },
+    {
+      "contestId": 90001,
+      "index": "E",
+      "name": "E",
+      "type": "PROGRAMMING",
+      "tags": [
+        "graphs"
+      ],
+      "rating": 1800
+    },
+    {
+      "contestId": 90001,
+      "index": "F",
+      "name": "F",
+      "type": "PROGRAMMING",
+      "tags": [
+        "dp"
+      ],
+      "rating": 1600
+    },
+    {
+      "contestId": 90001,
+      "index": "G",
+      "name": "G",
+      "type": "PROGRAMMING",
+      "tags": [
+        "dp"
+      ]
+    },
+    {
+      "contestId": 90002,
+      "index": "A",
+      "name": "A",
+      "type": "PROGRAMMING",
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "rating": 1800
+    },
+    {
+      "contestId": 90001,
+      "index": "C",
+      "name": "C",
+      "type": "PROGRAMMING",
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "rating": 1900
+    }
+  ],
+  "solved": {
+    "testA": [
+      "90001/A",
+      "90001/B"
+    ],
+    "testB": [
+      "90001/B"
+    ],
+    "testC": [
+      "90001/C"
+    ]
+  },
+  "core_handle": "testC",
+  "cases": [
+    {
+      "id": "or",
+      "handles": [
+        "testA",
+        "testB"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "any",
+      "count": 5,
+      "expected_candidates": [
+        "90001/C",
+        "90001/D"
+      ],
+      "expected_count": 2,
+      "expected_status": "partial",
+      "replace": true,
+      "order_stub": [
+        "90001/D",
+        "90001/C"
+      ]
+    },
+    {
+      "id": "and",
+      "handles": [
+        "testA",
+        "testB"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "all",
+      "count": 5,
+      "expected_candidates": [
+        "90001/C"
+      ],
+      "expected_count": 1,
+      "expected_status": "partial",
+      "replace": true
+    },
+    {
+      "id": "clear",
+      "handles": [
+        "testA",
+        "testB"
+      ],
+      "tags": [],
+      "count": 5,
+      "expected_candidates": [
+        "90001/C",
+        "90001/D",
+        "90001/E"
+      ],
+      "expected_count": 3,
+      "expected_status": "partial",
+      "replace": true
+    },
+    {
+      "id": "remove_A",
+      "handles": [
+        "testB"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "any",
+      "count": 5,
+      "expected_candidates": [
+        "90001/A",
+        "90001/C",
+        "90001/D"
+      ],
+      "expected_count": 3,
+      "expected_status": "partial",
+      "replace": true
+    },
+    {
+      "id": "add_C",
+      "handles": [
+        "testA",
+        "testB",
+        "testC"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "any",
+      "count": 5,
+      "expected_candidates": [
+        "90001/D"
+      ],
+      "expected_count": 1,
+      "expected_status": "partial",
+      "replace": true
+    },
+    {
+      "id": "none",
+      "handles": [
+        "testA",
+        "testB",
+        "testC"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "all",
+      "count": 5,
+      "expected_candidates": [],
+      "expected_count": 0,
+      "expected_status": "empty",
+      "replace": false
+    },
+    {
+      "id": "exact",
+      "handles": [
+        "testA",
+        "testB"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "any",
+      "count": 2,
+      "expected_candidates": [
+        "90001/C",
+        "90001/D"
+      ],
+      "expected_count": 2,
+      "expected_status": "ok",
+      "replace": true
+    },
+    {
+      "id": "sample",
+      "handles": [
+        "testA",
+        "testB"
+      ],
+      "tags": [
+        "dp",
+        "math"
+      ],
+      "mode": "any",
+      "count": 1,
+      "expected_candidates": [
+        "90001/C",
+        "90001/D"
+      ],
+      "expected_count": 1,
+      "expected_status": "ok",
+      "replace": true
+    }
+  ]
+}
