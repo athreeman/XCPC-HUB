@@ -1,24 +1,15 @@
+<h1 align="center">XCPC Hub 第三方组件与数据来源</h1>
+<p align="center"><sub><a href="#zh">简体中文</a>　·　<a href="#en">English</a></sub></p>
+
 <a name="zh"></a>
-
-# XCPC Hub 第三方组件与数据来源
-
-**简体中文** · [English](#en)　|　[返回项目介绍](README.md#zh)
 
 XCPC Hub 自有代码采用 [MIT 许可证](LICENSE)。下列第三方代码和组件沿用各自的许可。引用数据服务不代表相关平台参与开发、赞助或认可本项目。
 
-<a name="zh-notes"></a>
-
 ## 更新说明的解析与显示
-
-[English](#en-notes) · [返回顶部](#zh)
 
 应用使用 [Marked](https://github.com/markedjs/marked) 解析 Markdown，使用 [DOMPurify](https://github.com/cure53/DOMPurify) 过滤 HTML。许可文本随安装包收录于 resources/NOTICES.txt。
 
-<a name="zh-picker"></a>
-
 ## 抽题代码
-
-[English](#en-picker) · [返回顶部](#zh)
 
 XCPC Hub 的 Codeforces 抽题功能改编自 [s7win99/cf-random-picker](https://github.com/s7win99/cf-random-picker) 的 `main.py`。
 
@@ -27,11 +18,7 @@ XCPC Hub 的 Codeforces 抽题功能改编自 [s7win99/cf-random-picker](https:/
 
 Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https://github.com/s7win99/cf-random-picker/issues/1) 获得作者授权。[上游 MIT 许可记录](https://github.com/s7win99/cf-random-picker/commit/86662758de267418491fb08ad4d74e002b62d30c)，许可全文见[附录 B](#license-b)。
 
-<a name="zh-references"></a>
-
 ## 参考项目
-
-[English](#en-references) · [返回顶部](#zh)
 
 以下项目仅用于了解功能设计、公开接口和字段含义，未复制其源代码。表中许可信息按参考时的记录列出。
 
@@ -42,11 +29,7 @@ Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https:
 | Dddddduo/acm-grade2（上游 Bhu-Acm/acm-grade2） | https://github.com/Dddddduo/acm-grade2 （上游 https://github.com/Bhu-Acm/acm-grade2） | 均无 LICENSE | 仅参考接口参数与字段名称，未复制源代码 |
 | Gerchart-GXT/acm-training-monitor | https://github.com/Gerchart-GXT/acm-training-monitor | 无 LICENSE | 仅参考牛客 calendar 接口与抓取组织思路，未复制源代码 |
 
-<a name="zh-services"></a>
-
 ## 数据服务与官方接口
-
-[English](#en-services) · [返回顶部](#zh)
 
 | 来源 | 链接 | 性质 / 许可 | 使用方式 |
 |---|---|---|---|
@@ -61,11 +44,7 @@ Copyright (c) 2026 s7win99。项目维护者于 2026-12-29 在 [Issue #1](https:
 
 更新请求包含应用版本，不附带竞赛账号、训练记录或模板内容。正式版提醒由应用在本机生成。
 
-<a name="zh-components"></a>
-
 ## 第三方依赖与组件
-
-[English](#en-components) · [返回顶部](#zh)
 
 ### 运行时与打包内容
 
@@ -109,25 +88,13 @@ Pillow 仅在可选的图标重生成步骤中使用，不是运行、正常构�
 
 <a name="en"></a>
 
-# XCPC Hub third-party software and data sources
-
-[简体中文](#zh) · **English**　|　[Back to README](README.md#en)
-
 XCPC Hub’s original code is distributed under the [MIT License](LICENSE). Third-party code and components retain their own licenses. Listing a data service does not imply that its operator contributed to, sponsored or endorsed XCPC Hub.
-
-<a name="en-notes"></a>
 
 ## Rendering release notes
 
-[简体中文](#zh-notes) · [Back to top](#en)
-
 [Marked](https://github.com/markedjs/marked) parses Markdown and [DOMPurify](https://github.com/cure53/DOMPurify) sanitizes the resulting HTML. The installer includes both license texts in `resources/NOTICES.txt`.
 
-<a name="en-picker"></a>
-
 ## Problem picker
-
-[简体中文](#zh-picker) · [Back to top](#en)
 
 The Codeforces picker adapts parts of `main.py` from [s7win99/cf-random-picker](https://github.com/s7win99/cf-random-picker).
 
@@ -136,11 +103,7 @@ The Codeforces picker adapts parts of `main.py` from [s7win99/cf-random-picker](
 
 Copyright (c) 2026 s7win99. The maintainer received permission from the author on December 29, 2026 in [issue #1](https://github.com/s7win99/cf-random-picker/issues/1). See the [upstream MIT license commit](https://github.com/s7win99/cf-random-picker/commit/86662758de267418491fb08ad4d74e002b62d30c) and the full license in [Appendix B](#license-b).
 
-<a name="en-references"></a>
-
 ## Reference projects
-
-[简体中文](#zh-references) · [Back to top](#en)
 
 These projects informed feature design and the interpretation of public endpoints and fields. XCPC Hub copied no source code from them. License information reflects the records available when the projects were consulted.
 
@@ -151,11 +114,7 @@ These projects informed feature design and the interpretation of public endpoint
 | [Dddddduo/acm-grade2](https://github.com/Dddddduo/acm-grade2) and [upstream Bhu-Acm/acm-grade2](https://github.com/Bhu-Acm/acm-grade2) | Neither had a LICENSE file | API parameters and field names |
 | [Gerchart-GXT/acm-training-monitor](https://github.com/Gerchart-GXT/acm-training-monitor) | No LICENSE file | Nowcoder calendar endpoint and organization of data retrieval |
 
-<a name="en-services"></a>
-
 ## Data services and public interfaces
-
-[简体中文](#zh-services) · [Back to top](#en)
 
 | Source | Interface or license | Use |
 | --- | --- | --- |
@@ -172,11 +131,7 @@ The app queries the [GitHub Releases API](https://api.github.com/repos/athreeman
 
 Update requests include the app version and exclude contest accounts, training records and templates. The app generates stable update reminders locally.
 
-<a name="en-components"></a>
-
 ## Dependencies and components
-
-[简体中文](#zh-components) · [Back to top](#en)
 
 ### Runtime and bundled components
 
@@ -273,5 +228,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-[简体中文](#zh) · [English](#en)
